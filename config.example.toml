@@ -1,0 +1,189 @@
+# BIT Live Configuration Example
+# Copy this to config.toml in your data directory and modify as needed
+
+[app]
+name = "BIT Live"
+version = "0.1.0-alpha"
+identifier = "com.bitlive.app"
+default_language = "en"
+supported_languages = ["en", "ar", "fr", "es", "de", "tr", "it", "pt", "ru", "hi", "zh", "ja", "ko"]
+telemetry_enabled = false
+
+[database]
+path = "bit.db"
+wal_mode = true
+foreign_keys = true
+pool_size = 10
+busy_timeout_ms = 30000
+encrypt = true
+kdf_iterations = 100000
+auto_vacuum = "incremental"
+
+[crypto]
+# master_key = "base64_encoded_32_byte_key"  # Auto-generated on first run
+argon2_memory_kib = 65536
+argon2_time_cost = 3
+argon2_parallelism = 4
+salt_length = 32
+nonce_length = 12
+token_length = 32
+
+[network]
+request_timeout_secs = 30
+connect_timeout_secs = 10
+max_redirects = 10
+user_agent = "BIT Live/0.1.0-alpha"
+gzip_enabled = true
+brotli_enabled = true
+proxy_url = ""  # e.g., "http://127.0.0.1:8080"
+doh_endpoint = ""  # e.g., "https://dns.google/dns-query"
+max_connections_per_host = 6
+
+[network.retry]
+max_attempts = 3
+base_delay_ms = 500
+max_delay_ms = 30000
+multiplier = 2.0
+retry_status_codes = [408, 429, 500, 502, 503, 504]
+
+[tmdb]
+api_key = ""  # REQUIRED: Get from https://www.themoviedb.org/settings/api
+base_url = "https://api.themoviedb.org/3"
+image_base_url = "https://image.tmdb.org/t/p/w500"
+backdrop_base_url = "https://image.tmdb.org/t/p/w1280"
+default_language = "en-US"
+default_region = "US"
+cache_ttl_secs = 21600
+include_adult = false
+rate_limit_rps = 10.0
+
+[addons]
+default_manifests = [
+    "https://torrentio.stremio.ru/manifest.json",
+]
+user_manifests = []
+catalog_cache_ttl_secs = 3600
+stream_cache_ttl_secs = 1800
+meta_cache_ttl_secs = 86400
+subtitles_cache_ttl_secs = 86400
+max_concurrent_requests = 10
+request_timeout_secs = 15
+verify_manifests = true
+allow_http = false
+
+[realdebrid]
+api_token = ""  # Set via Settings UI
+base_url = "https://api.real-debrid.com/rest/1.0"
+unrestrict_cache_ttl_secs = 3600
+download_folder = ""
+enable_streaming = true
+quality_preference = ["4K", "2160p", "1080p", "720p", "480p"]
+
+[player]
+backend = "mpv"  # mpv, gstreamer, system
+hardware_acceleration = true
+video_codecs = ["hevc", "h265", "av1", "vp9", "h264", "vp8"]
+audio_codecs = ["opus", "flac", "aac", "ac3", "eac3", "mp3"]
+default_subtitle_language = "en"
+default_audio_language = "en"
+subtitle_font_size = 22.0
+subtitle_font_family = "Noto Sans"
+subtitle_outline_width = 2.0
+subtitle_shadow_offset = 1.0
+subtitle_background = true
+subtitle_background_opacity = 0.7
+playback_speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0]
+buffer_size_secs = 10
+max_buffer_size_secs = 120
+deinterlace = true
+vo_driver = "auto"
+ao_driver = "auto"
+interpolation = false
+interpolation_algorithm = "mitchell"
+remember_position = true
+auto_play_next = false
+skip_intro_outro = false
+pip_enabled = true
+
+[ui]
+theme = "dark"  # dark, light, system
+density = "full"  # full, lite
+accent_color = "#00d4ff"
+animations_enabled = true
+animation_speed = 1.0
+liquid_glass_enabled = true
+liquid_glass_intensity = 0.8
+rtl_enabled = false
+font_family = "SF Pro Display, Inter, Noto Sans, system-ui"
+font_scale = 1.0
+window_width = 1280
+window_height = 720
+window_maximized = false
+window_fullscreen = false
+remember_window_state = true
+system_tray_enabled = true
+minimize_to_tray = true
+close_to_tray = false
+start_minimized = false
+hardware_acceleration = true
+vsync_enabled = true
+max_fps = 0
+
+[updater]
+enabled = true
+check_interval_hours = 4
+github_repo = "<YOUR_GITHUB_USERNAME>/BIT-Rust"
+channel = "stable"  # stable, beta, alpha, nightly
+verify_signatures = true
+public_key = ""  # Minisign public key for verification
+auto_download = true
+auto_install = false
+show_release_notes = true
+allow_prereleases = false
+download_timeout_secs = 300
+backup_before_update = true
+
+[discord]
+enabled = false
+application_id = ""  # Discord application ID from developer portal
+show_title = true
+show_media_type = true
+show_season_episode = true
+show_progress = true
+show_current_time = true
+show_duration = true
+show_artwork = true
+show_quality = true
+show_source = true
+custom_state = ""
+large_image_key = "logo"
+large_image_text = "BIT Live"
+small_image_key = "play"
+small_image_text = "Playing"
+buttons = []
+
+[sync]
+enabled = false
+interval_minutes = 30
+endpoints = []
+conflict_resolution = "merge"  # local, remote, merge, ask
+
+[sync.sync_data]
+favorites = true
+watch_history = true
+watch_progress = true
+watchlist = true
+playlists = true
+settings = false
+addons = true
+
+[logging]
+level = "info"  # trace, debug, info, warn, error
+format = "pretty"  # json, pretty, compact
+file_enabled = true
+file_path = "logs/bit.log"
+max_file_size_mb = 10
+max_files = 5
+stdout_enabled = true
+structured = false
+filter = ""

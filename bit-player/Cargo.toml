@@ -1,0 +1,50 @@
+[package]
+name = "bit-player"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Media player for BIT Live - libmpv wrapper with custom controls"
+repository = { workspace = true }
+homepage = { workspace = true }
+readme = "README.md"
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+url = { workspace = true }
+
+# Player
+mpv = { workspace = true, features = ["async", "observers"] }
+gstreamer = { workspace = true, features = ["v1_20", "player", "app", "rtsp", "hls", "dash"] }
+gstreamer-player = { workspace = true }
+gstreamer-video = { workspace = true }
+gstreamer-audio = { workspace = true }
+
+# Bit-core
+bit-core = { path = "../bit-core" }
+
+# Utilities
+parking_lot = { workspace = true }
+dashmap = { workspace = true }
+flume = { workspace = true }
+async-channel = { workspace = true }
+futures = { workspace = true }
+bytes = { workspace = true }
+mime = { workspace = true }
+mime_guess = { workspace = true }
+
+[features]
+default = ["mpv-backend"]
+mpv-backend = ["mpv"]
+gstreamer-backend = ["gstreamer", "gstreamer-player", "gstreamer-video", "gstreamer-audio"]
+
+[dev-dependencies]
+tempfile = { workspace = true }
+mockall = { workspace = true }

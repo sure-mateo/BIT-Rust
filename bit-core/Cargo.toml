@@ -1,0 +1,95 @@
+[package]
+name = "bit-core"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Core library for BIT Live - database, crypto, config, TMDB, Stremio addons, Real-Debrid"
+repository = { workspace = true }
+homepage = { workspace = true }
+readme = "README.md"
+keywords = { workspace = true }
+categories = { workspace = true }
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_with = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+url = { workspace = true }
+
+# Database
+sqlx = { workspace = true }
+sqlite = { workspace = true }
+r2d2 = { workspace = true }
+r2d2_sqlite = { workspace = true }
+
+# Crypto
+chacha20poly1305 = { workspace = true }
+argon2 = { workspace = true }
+rand = { workspace = true }
+zeroize = { workspace = true }
+secrecy = { workspace = true }
+base64 = { workspace = true }
+aes-gcm = { workspace = true }
+x25519-dalek = { workspace = true }
+ed25519-dalek = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+pbkdf2 = { workspace = true }
+
+# Networking
+reqwest = { workspace = true }
+hyper = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+axum = { workspace = true }
+
+# Utilities
+dirs = { workspace = true }
+config = { workspace = true }
+figment = { workspace = true }
+clap = { workspace = true }
+dashmap = { workspace = true }
+parking_lot = { workspace = true }
+crossbeam = { workspace = true }
+flume = { workspace = true }
+async-channel = { workspace = true }
+futures = { workspace = true }
+bytes = { workspace = true }
+mime = { workspace = true }
+mime_guess = { workspace = true }
+percent-encoding = { workspace = true }
+form_urlencoded = { workspace = true }
+scraper = { workspace = true }
+rss = { workspace = true }
+image = { workspace = true }
+imageproc = { workspace = true }
+palette = { workspace = true }
+csscolorparser = { workspace = true }
+
+# Async
+once_cell = "1.19"
+lazy_static = "1.4"
+
+[features]
+default = ["sqlite", "crypto", "network", "tmdb", "addons", "realdebrid"]
+sqlite = []
+crypto = []
+network = []
+tmdb = []
+addons = []
+realdebrid = []
+test-utils = ["sqlx/offline"]
+
+[dev-dependencies]
+tempfile = { workspace = true }
+mockall = { workspace = true }
+proptest = { workspace = true }
+wiremock = { workspace = true }
+testcontainers = { workspace = true }

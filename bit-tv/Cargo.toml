@@ -1,0 +1,52 @@
+[package]
+name = "bit-tv"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Android TV / Smart TV specific functionality for BIT Live"
+repository = { workspace = true }
+homepage = { workspace = true }
+readme = "README.md"
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+
+# Bit-core
+bit-core = { path = "../bit-core" }
+bit-ui = { path = "../bit-ui" }
+
+# Android
+jni = { workspace = true, features = ["invocation"] }
+ndk = { workspace = true, features = ["android-21", "android-24", "android-28", "android-33"] }
+ndk-glue = { workspace = true }
+ndk-sys = { workspace = true }
+android-activity = { workspace = true, features = ["native-activity"] }
+android_logger = { workspace = true }
+log = { workspace = true }
+
+# Utilities
+parking_lot = { workspace = true }
+dashmap = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { workspace = true, features = ["invocation"] }
+ndk = { workspace = true, features = ["android-21", "android-24", "android-28", "android-33"] }
+ndk-glue = { workspace = true }
+android-activity = { workspace = true, features = ["native-activity"] }
+android_logger = { workspace = true }
+
+[features]
+default = []
+android = []
+
+[dev-dependencies]
+tempfile = { workspace = true }
+mockall = { workspace = true }

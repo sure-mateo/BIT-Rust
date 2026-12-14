@@ -1,0 +1,68 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Application data
+/data/app.db
+/data/app.db-*
+/data/cache/
+/data/logs/
+/data/*.m3u
+/config.toml
+
+# Build artifacts
+*.exe
+*.msi
+*.msix
+*.app
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.apk
+*.aab
+*.zip
+*.tar.gz
+
+# Signing keys
+*.pem
+*.key
+minisign.key
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+update.tmp
+
+# Coverage
+coverage/
+*.profraw
+
+# Benchmarks
+benches/
+
+# Fuzz
+fuzz/artifacts/

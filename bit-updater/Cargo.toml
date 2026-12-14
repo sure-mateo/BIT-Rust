@@ -1,0 +1,42 @@
+[package]
+name = "bit-updater"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Auto-updater for BIT Live - GitHub Releases with signature verification"
+repository = { workspace = true }
+homepage = { workspace = true }
+readme = "README.md"
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+url = { workspace = true }
+reqwest = { workspace = true }
+semver = { workspace = true }
+minisign = { workspace = true }
+ssh-key = { workspace = true }
+
+# Bit-core
+bit-core = { path = "../bit-core" }
+
+# Utilities
+parking_lot = { workspace = true }
+dashmap = { workspace = true }
+flume = { workspace = true }
+async-channel = { workspace = true }
+futures = { workspace = true }
+indicatif = { workspace = true }
+dirs = { workspace = true }
+tempfile = { workspace = true }
+
+[dev-dependencies]
+mockall = { workspace = true }
+wiremock = { workspace = true }

@@ -1,0 +1,67 @@
+[package]
+name = "bit-ui"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "UI for BIT Live - Slint with Liquid Glass theme, iOS-like navigation"
+repository = { workspace = true }
+homepage = { workspace = true }
+readme = "README.md"
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+url = { workspace = true }
+
+# Slint UI
+slint = { workspace = true }
+
+# Bit-core
+bit-core = { path = "../bit-core" }
+bit-player = { path = "../bit-player" }
+
+# Utilities
+parking_lot = { workspace = true }
+dashmap = { workspace = true }
+flume = { workspace = true }
+async-channel = { workspace = true }
+futures = { workspace = true }
+once_cell = { workspace = true }
+lazy_static = { workspace = true }
+
+# Platform
+tauri = { workspace = true, features = ["macros", "tray-icon", "global-shortcut", "dialog", "fs", "shell", "process", "updater", "clipboard-manager", "webview-wry"] }
+tauri-plugin-store = { workspace = true }
+tauri-plugin-sql = { workspace = true, features = ["libsql"] }
+tauri-plugin-opener = { workspace = true }
+tauri-plugin-clipboard = { workspace = true }
+tauri-plugin-notification = { workspace = true }
+tauri-plugin-deep-link = { workspace = true }
+tauri-plugin-http = { workspace = true }
+tauri-plugin-fs = { workspace = true }
+tauri-plugin-shell = { workspace = true }
+tauri-plugin-process = { workspace = true }
+tauri-plugin-dialog = { workspace = true }
+tauri-plugin-global-shortcut = { workspace = true }
+tauri-plugin-tray-icon = { workspace = true }
+tauri-plugin-clipboard-manager = { workspace = true }
+
+[build-dependencies]
+slint-build = { workspace = true }
+
+[features]
+default = ["desktop"]
+desktop = []
+mobile = []
+tv = []
+
+[dev-dependencies]
+tempfile = { workspace = true }
+mockall = { workspace = true }
