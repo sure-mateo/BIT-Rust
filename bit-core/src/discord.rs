@@ -2,11 +2,27 @@
 //!
 //! Provides Discord Rich Presence support with full customization.
 
+use std::marker::PhantomData;
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::Context;
+#[cfg(feature = "discord-rich-presence")]
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
+
+#[cfg(not(feature = "discord-rich-presence"))]
+mod activity_stub {
+    pub struct Activity;
+    pub struct Timestamps;
+    pub struct Assets;
+    pub struct Button;
+}
+
+#[cfg(not(feature = "discord-rich-presence"))]
+pub type DiscordIpc = ();
+
+#[cfg(not(feature = "discord-rich-presence"))]
+pub type DiscordIpcClient = ();
+
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use tracing::{debug, info, warn};
@@ -17,6 +33,7 @@ use crate::error::{Error, Result};
 use crate::models::{DiscordButton, PlayerState};
 
 /// Discord Rich Presence manager
+#[cfg(feature = "discord-rich-presence")]
 pub struct DiscordRichPresence {
     client: Arc<RwLock<Option<DiscordIpcClient>>>,
     config: Arc<DiscordConfig>,
@@ -25,6 +42,13 @@ pub struct DiscordRichPresence {
     connected: Arc<RwLock<bool>>,
 }
 
+#[cfg(not(feature = "discord-rich-presence"))]
+pub struct DiscordRichPresence {
+    config: Arc<DiscordConfig>,
+    _phantom: PhantomData<()>,
+}
+
+#[cfg(feature = "discord-rich-presence")]
 impl DiscordRichPresence {
     /// Create new Discord Rich Presence manager
     pub fn new(config: DiscordConfig, db: Arc<Database>) -> Self {
@@ -255,6 +279,46 @@ impl DiscordRichPresence {
     pub async fn reconnect(&self) -> Result<()> {
         self.disconnect().await;
         self.connect().await
+    }
+}
+
+#[cfg(not(feature = "discord-rich-presence"))]
+impl DiscordRichPresence {
+    pub fn new(config: DiscordConfig, _db: Arc<Database>) -> Self {
+        Self {
+            config: Arc::new(config),
+            _phantom: PhantomData,
+        }
+    }
+
+    pub async fn initialize(&self, _user_id: uuid::Uuid) -> Result<()> {
+        Ok(())
+    }
+
+    pub async fn disconnect(&self) {}
+
+    pub async fn update_presence(&self, _state: PlayerState) -> Result<()> {
+        Ok(())
+    }
+
+    pub async fn clear_presence(&self) -> Result<()> {
+        Ok(())
+    }
+
+    pub async fn update_config(&self, _config: DiscordConfig) -> Result<()> {
+        Ok(())
+    }
+
+    pub async fn is_connected(&self) -> bool {
+        false
+    }
+
+    pub fn config(&self) -> Arc<DiscordConfig> {
+        self.config.clone()
+    }
+
+    pub async fn reconnect(&self) -> Result<()> {
+        Ok(())
     }
 }
 

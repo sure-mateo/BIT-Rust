@@ -22,12 +22,14 @@ use chacha20poly1305::{
 use ed25519_dalek::{Signer, SigningKey, Verifier, VerifyingKey};
 use rand::RngCore;
 use secrecy::{ExposeSecret, SecretBox, SecretString};
+// For SecretBox, we need to import ExposeSecret to use expose_secret() method
 use sha2::{Digest, Sha256, Sha512};
 use x25519_dalek::{PublicKey as X25519PublicKey, StaticSecret as X25519StaticSecret};
 use zeroize::Zeroize;
 
 use crate::config::CryptoConfig;
 use crate::error::{Error, Result};
+use serde::{Deserialize, Serialize};
 
 /// Cryptography service
 #[derive(Clone)]

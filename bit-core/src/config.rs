@@ -1074,8 +1074,8 @@ impl Config {
         std::fs::create_dir_all(&self.app.cache_dir).context("Failed to create cache directory")?;
 
         // Create log directory
-        let log_dir = self.log_file_path().parent().unwrap();
-        std::fs::create_dir_all(log_dir).context("Failed to create log directory")?;
+        let log_dir = self.log_file_path().parent().unwrap().to_path_buf();
+        std::fs::create_dir_all(&log_dir).context("Failed to create log directory")?;
 
         Ok(())
     }

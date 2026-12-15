@@ -418,10 +418,10 @@ impl RealDebridClient {
     }
 
     /// Find best quality file in torrent
-    pub fn find_best_file(
-        torrent: &RealDebridTorrent,
+    pub fn find_best_file<'a>(
+        torrent: &'a RealDebridTorrent,
         quality_pref: &[String],
-    ) -> Option<&RealDebridFile> {
+    ) -> Option<&'a RealDebridFile> {
         let video_files: Vec<_> = torrent
             .files
             .iter()

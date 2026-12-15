@@ -13,19 +13,21 @@ use reqwest::{
 use tokio::time::sleep;
 use tower::ServiceBuilder;
 use tower_http::{
-    compression::CompressionLayer, limit::RateLimitLayer, timeout::TimeoutLayer, trace::TraceLayer,
+    compression::CompressionLayer, timeout::TimeoutLayer, trace::TraceLayer,
 };
+// RateLimitLayer removed - use manual rate limiting via Semaphore
 use tracing::{debug, warn};
 
 use crate::config::{Config, NetworkConfig, RetryConfig};
 use crate::error::{Error, Result};
+use serde::{Deserialize, Serialize};
 
 /// HTTP client wrapper with advanced features
 #[derive(Clone)]
 pub struct HttpClient {
-    client: Client,
-    config: Arc<NetworkConfig>,
-    rate_limiter: Arc<tokio::sync::Semaphore>,
+    pub client: Client,
+    pub config: Arc<NetworkConfig>,
+    pub rate_limiter: Arc<tokio::sync::Semaphore>,
 }
 
 impl HttpClient {
@@ -235,12 +237,12 @@ impl HttpClient {
 /// Cached HTTP client for frequently accessed resources
 pub struct CachedHttpClient {
     http: HttpClient,
-    cache: Arc<dashmap::DashMap<String, CachedResponse>>,
+    pub cache: Arc<dashmap::DashMap<String, CachedResponse>>,
     default_ttl: Duration,
 }
 
 #[derive(Clone)]
-struct CachedResponse {
+pub struct CachedResponse {
     data: Vec<u8>,
     content_type: String,
     etag: Option<String>,

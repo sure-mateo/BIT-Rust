@@ -15,6 +15,8 @@ use crate::config::{Config, DatabaseConfig};
 use crate::crypto::CryptoService;
 use crate::error::{Error, Result};
 use crate::models::*;
+use hex;
+use serde::{Deserialize, Serialize};
 
 /// Database connection pool wrapper
 #[derive(Clone)]
@@ -45,7 +47,7 @@ impl Database {
             .synchronous(SqliteSynchronous::Normal)
             .busy_timeout(Duration::from_millis(db_config.busy_timeout_ms))
             .foreign_keys(db_config.foreign_keys)
-            .pragma("auto_vacuum", &db_config.auto_vacuval);
+            .pragma("auto_vacuum", &db_config.auto_vacuum);
 
         // Configure encryption if enabled (using SQLCipher-compatible pragma)
         if db_config.encrypt {
@@ -1392,8 +1394,8 @@ impl Database {
 
     /// Backup database
     pub async fn backup(&self, path: &Path) -> Result<()> {
-        let mut backup = sqlx::sqlite::SqliteBackup::new(&self.pool, path).await?;
-        backup.run_to_completion().await?;
+        let path = path.to_path_buf();
+        tokio::fs::copy(self.db_path(), path).await?;
         Ok(())
     }
 

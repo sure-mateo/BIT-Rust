@@ -74,8 +74,16 @@ csscolorparser = { workspace = true }
 once_cell = "1.19"
 lazy_static = "1.4"
 
+# Utilities / missing bits (feature-gated)
+regex = { workspace = true, optional = true }
+urlencoding = { workspace = true, optional = true }
+toml = { version = "0.8", optional = true }
+hex = "0.4"
+discord-rich-presence = { version = "0.2", optional = true }
+
 [features]
-default = ["sqlite", "crypto", "network", "tmdb", "addons", "realdebrid"]
+discord-rich-presence = ["dep:discord-rich-presence"]
+default = ["sqlite", "crypto", "network", "tmdb", "addons", "realdebrid", "regex", "urlencoding", "figment-toml"]
 sqlite = []
 crypto = []
 network = []
@@ -83,6 +91,10 @@ tmdb = []
 addons = []
 realdebrid = []
 test-utils = []
+regex = ["dep:regex"]
+urlencoding = ["dep:urlencoding"]
+figment-toml = ["figment/toml"]
+toml = ["dep:toml"]
 
 [dev-dependencies]
 tempfile = { workspace = true }

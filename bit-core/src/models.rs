@@ -412,7 +412,6 @@ pub struct TmdbSeriesDetail {
     pub status: String,
     pub tagline: Option<String>,
     pub spoken_languages: Vec<TmdbLanguage>,
-    pub episode_run_time: Vec<i32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

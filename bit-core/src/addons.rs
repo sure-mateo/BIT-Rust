@@ -20,7 +20,9 @@ use crate::config::AddonsConfig;
 use crate::database::Database;
 use crate::error::{Error, Result};
 use crate::models::*;
-use crate::networking::{CachedHttpClient, HttpClient, RateLimiter};
+use crate::networking::{CachedHttpClient, CachedResponse, HttpClient, RateLimiter};
+
+pub use crate::models::{AddonCatalog, AddonManifest, AddonMeta, AddonStream, AddonSubtitle};
 
 /// Addon manager for handling multiple Stremio addons
 pub struct AddonManager {

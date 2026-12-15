@@ -23,9 +23,7 @@ pub mod realdebrid;
 pub mod sync;
 pub mod tmdb;
 
-pub use addons::{
-    AddonCatalog, AddonManager, AddonManifest, AddonMeta, AddonStream, AddonSubtitle,
-};
+pub use addons::{AddonCatalog, AddonManager, AddonManifest, AddonMeta, AddonStream, AddonSubtitle};
 pub use config::Config;
 pub use crypto::CryptoService;
 pub use database::Database;
