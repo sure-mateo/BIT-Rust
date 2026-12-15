@@ -81,7 +81,10 @@ impl Toggle {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["toggle".to_string()];
-        classes.push(format!("toggle-{}", format!("{:?}", self.size).to_lowercase()));
+        classes.push(format!(
+            "toggle-{}",
+            format!("{:?}", self.size).to_lowercase()
+        ));
         if self.checked {
             classes.push("toggle-checked".to_string());
         }

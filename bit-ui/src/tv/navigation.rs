@@ -73,9 +73,9 @@ impl TvNavigation {
 
     /// Get current focus
     pub fn current_focus(&self) -> Option<&FocusItem> {
-        self.current_focus.as_ref().and_then(|id| {
-            self.focusable_items.iter().find(|i| i.id == *id)
-        })
+        self.current_focus
+            .as_ref()
+            .and_then(|id| self.focusable_items.iter().find(|i| i.id == *id))
     }
 
     /// Move focus up
@@ -108,7 +108,9 @@ impl TvNavigation {
         let mut best_dist = i32::MAX;
 
         for item in &self.focusable_items {
-            if !item.enabled { continue; }
+            if !item.enabled {
+                continue;
+            }
             let (r, c) = item.position;
 
             let dr = r - row;
@@ -232,8 +234,22 @@ mod tests {
     fn test_tv_navigation() {
         let nav = TvNavigation::new();
         nav.set_focusable_items(vec![
-            FocusItem { id: "1".to_string(), screen: TvScreen::Home, element_type: FocusElementType::Button, position: (0, 0), action: Some("action1".to_string()), enabled: true },
-            FocusItem { id: "2".to_string(), screen: TvScreen::Home, element_type: FocusElementType::Button, position: (0, 1), action: Some("action2".to_string()), enabled: true },
+            FocusItem {
+                id: "1".to_string(),
+                screen: TvScreen::Home,
+                element_type: FocusElementType::Button,
+                position: (0, 0),
+                action: Some("action1".to_string()),
+                enabled: true,
+            },
+            FocusItem {
+                id: "2".to_string(),
+                screen: TvScreen::Home,
+                element_type: FocusElementType::Button,
+                position: (0, 1),
+                action: Some("action2".to_string()),
+                enabled: true,
+            },
         ]);
 
         nav.set_focus("1".to_string());

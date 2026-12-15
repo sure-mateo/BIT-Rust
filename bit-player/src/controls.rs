@@ -9,8 +9,8 @@ use anyhow::Result;
 use tokio::sync::RwLock;
 use tracing::debug;
 
-use super::player_trait::*;
 use super::Player;
+use super::player_trait::*;
 
 /// High-level player controls
 pub struct PlayerControls {
@@ -133,7 +133,8 @@ impl PlayerControls {
         if let Some(player) = &mut *self.player.write().await {
             // Clamp to available speeds
             let speeds = &self.config.playback_speeds;
-            let clamped = speeds.iter()
+            let clamped = speeds
+                .iter()
                 .min_by(|a, b| (a - speed).abs().partial_cmp(&(b - speed).abs()).unwrap())
                 .copied()
                 .unwrap_or(speed);
@@ -179,7 +180,11 @@ impl PlayerControls {
             let qualities = player.available_qualities().await;
             let current = player.current_quality().await.unwrap_or_default();
             if let Some(idx) = qualities.iter().position(|q| q.id == current) {
-                let prev_idx = if idx == 0 { qualities.len() - 1 } else { idx - 1 };
+                let prev_idx = if idx == 0 {
+                    qualities.len() - 1
+                } else {
+                    idx - 1
+                };
                 player.set_quality(&qualities[prev_idx].id).await
             } else if !qualities.is_empty() {
                 player.set_quality(&qualities[qualities.len() - 1].id).await

@@ -11,28 +11,30 @@
 #![warn(missing_docs, missing_debug_implementations, unused_crate_dependencies)]
 #![allow(clippy::module_name_repetitions, clippy::type_complexity)]
 
+pub mod addons;
 pub mod config;
 pub mod crypto;
 pub mod database;
-pub mod error;
-pub mod networking;
-pub mod tmdb;
-pub mod addons;
-pub mod realdebrid;
-pub mod models;
-pub mod sync;
 pub mod discord;
+pub mod error;
+pub mod models;
+pub mod networking;
+pub mod realdebrid;
+pub mod sync;
+pub mod tmdb;
 
-pub use error::{Error, Result};
+pub use addons::{
+    AddonCatalog, AddonManager, AddonManifest, AddonMeta, AddonStream, AddonSubtitle,
+};
 pub use config::Config;
-pub use database::Database;
 pub use crypto::CryptoService;
-pub use tmdb::TmdbClient;
-pub use addons::{AddonManager, AddonManifest, AddonCatalog, AddonStream, AddonMeta, AddonSubtitle};
-pub use realdebrid::RealDebridClient;
-pub use models::*;
-pub use sync::SyncService;
+pub use database::Database;
 pub use discord::DiscordRichPresence;
+pub use error::{Error, Result};
+pub use models::*;
+pub use realdebrid::RealDebridClient;
+pub use sync::SyncService;
+pub use tmdb::TmdbClient;
 
 /// Library version
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

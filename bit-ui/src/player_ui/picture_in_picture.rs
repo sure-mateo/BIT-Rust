@@ -29,10 +29,10 @@ pub enum PipPosition {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PipSize {
-    Small,   // 160x90
-    Medium,  // 320x180
-    Large,   // 480x270
-    Custom,  // Custom size
+    Small,  // 160x90
+    Medium, // 320x180
+    Large,  // 480x270
+    Custom, // Custom size
 }
 
 impl PictureInPicture {
@@ -95,7 +95,9 @@ impl PictureInPicture {
             PipPosition::TopLeft => "top: 16px; left: 16px;".to_string(),
             PipPosition::BottomRight => "bottom: 16px; right: 16px;".to_string(),
             PipPosition::BottomLeft => "bottom: 16px; left: 16px;".to_string(),
-            PipPosition::Center => "top: 50%; left: 50%; transform: translate(-50%, -50%);".to_string(),
+            PipPosition::Center => {
+                "top: 50%; left: 50%; transform: translate(-50%, -50%);".to_string()
+            }
         }
     }
 

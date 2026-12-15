@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::theme::ThemeManager;
 use crate::components::quality_selector::QualitySelector;
+use crate::theme::ThemeManager;
 
 /// Quality selection menu
 pub struct QualityMenu {
@@ -69,7 +69,7 @@ mod tests {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let selector = crate::components::quality_selector::QualitySelector::new(
             theme.clone(),
-            Arc::new(bit_player::QualityManager::new())
+            Arc::new(bit_player::QualityManager::new()),
         );
         let menu = QualityMenu::new(theme, selector);
         assert_eq!(menu.anchor, MenuAnchor::BottomRight);

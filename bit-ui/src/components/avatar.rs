@@ -136,7 +136,12 @@ impl Avatar {
         if let Some(name) = &self.name {
             let parts: Vec<&str> = name.split_whitespace().collect();
             if parts.len() >= 2 {
-                format!("{}{}", parts[0].chars().next().unwrap_or('?'), parts[1].chars().next().unwrap_or('?')).to_uppercase()
+                format!(
+                    "{}{}",
+                    parts[0].chars().next().unwrap_or('?'),
+                    parts[1].chars().next().unwrap_or('?')
+                )
+                .to_uppercase()
             } else if parts.len() == 1 {
                 parts[0].chars().take(2).collect::<String>().to_uppercase()
             } else {
@@ -150,8 +155,14 @@ impl Avatar {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["avatar".to_string()];
-        classes.push(format!("avatar-{}", format!("{:?}", self.size).to_lowercase()));
-        classes.push(format!("avatar-{}", format!("{:?}", self.shape).to_lowercase()));
+        classes.push(format!(
+            "avatar-{}",
+            format!("{:?}", self.size).to_lowercase()
+        ));
+        classes.push(format!(
+            "avatar-{}",
+            format!("{:?}", self.shape).to_lowercase()
+        ));
         if self.status.is_some() {
             classes.push("avatar-with-status".to_string());
         }
@@ -162,7 +173,10 @@ impl Avatar {
     pub fn status_classes(&self) -> Vec<String> {
         let mut classes = vec!["avatar-status".to_string()];
         if let Some(status) = self.status {
-            classes.push(format!("avatar-status-{}", format!("{:?}", status).to_lowercase()));
+            classes.push(format!(
+                "avatar-status-{}",
+                format!("{:?}", status).to_lowercase()
+            ));
         }
         classes
     }
@@ -230,7 +244,12 @@ impl AvatarGroup {
     }
 
     pub fn render(&self) -> AvatarGroupRenderData {
-        let visible = self.avatars.iter().take(self.max_visible).map(|a| a.render()).collect();
+        let visible = self
+            .avatars
+            .iter()
+            .take(self.max_visible)
+            .map(|a| a.render())
+            .collect();
         let remaining = if self.avatars.len() > self.max_visible {
             self.avatars.len() - self.max_visible
         } else {
@@ -276,8 +295,12 @@ mod tests {
     fn test_avatar_group() {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let mut group = AvatarGroup::new(theme);
-        group.add_avatar(Avatar::new(group.theme.clone(), "1".to_string()).with_name("User 1".to_string()));
-        group.add_avatar(Avatar::new(group.theme.clone(), "2".to_string()).with_name("User 2".to_string()));
+        group.add_avatar(
+            Avatar::new(group.theme.clone(), "1".to_string()).with_name("User 1".to_string()),
+        );
+        group.add_avatar(
+            Avatar::new(group.theme.clone(), "2".to_string()).with_name("User 2".to_string()),
+        );
         assert_eq!(group.avatars.len(), 2);
     }
 }

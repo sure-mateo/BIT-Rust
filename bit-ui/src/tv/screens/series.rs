@@ -52,26 +52,40 @@ impl TvSeriesScreen {
     /// Load content
     pub async fn load(&mut self) -> Result<()> {
         self.categories = vec![
-            SeriesCategory { id: "popular".to_string(), name: "Popular".to_string(), action: "load_popular".to_string() },
-            SeriesCategory { id: "top_rated".to_string(), name: "Top Rated".to_string(), action: "load_top_rated".to_string() },
-            SeriesCategory { id: "on_the_air".to_string(), name: "On The Air".to_string(), action: "load_on_the_air".to_string() },
-            SeriesCategory { id: "airing_today".to_string(), name: "Airing Today".to_string(), action: "load_airing_today".to_string() },
-        ];
-
-        self.series = vec![
-            SeriesItem {
-                id: "series_1".to_string(),
-                title: "Sample Series".to_string(),
-                poster: None,
-                year: Some(2024),
-                rating: Some(8.8),
-                seasons: 3,
-                episodes: 30,
-                quality: Some("4K".to_string()),
-                badges: vec!["HDR".to_string()],
-                action: "play_series_1".to_string(),
+            SeriesCategory {
+                id: "popular".to_string(),
+                name: "Popular".to_string(),
+                action: "load_popular".to_string(),
+            },
+            SeriesCategory {
+                id: "top_rated".to_string(),
+                name: "Top Rated".to_string(),
+                action: "load_top_rated".to_string(),
+            },
+            SeriesCategory {
+                id: "on_the_air".to_string(),
+                name: "On The Air".to_string(),
+                action: "load_on_the_air".to_string(),
+            },
+            SeriesCategory {
+                id: "airing_today".to_string(),
+                name: "Airing Today".to_string(),
+                action: "load_airing_today".to_string(),
             },
         ];
+
+        self.series = vec![SeriesItem {
+            id: "series_1".to_string(),
+            title: "Sample Series".to_string(),
+            poster: None,
+            year: Some(2024),
+            rating: Some(8.8),
+            seasons: 3,
+            episodes: 30,
+            quality: Some("4K".to_string()),
+            badges: vec!["HDR".to_string()],
+            action: "play_series_1".to_string(),
+        }];
 
         Ok(())
     }

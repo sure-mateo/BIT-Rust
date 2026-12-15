@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::PlayerControls;
+use crate::components::{AudioSelector, PlayerControlsOverlay, QualitySelector, SubtitleSelector};
 use crate::theme::ThemeManager;
-use crate::components::{PlayerControlsOverlay, QualitySelector, AudioSelector, SubtitleSelector};
+use bit_player::PlayerControls;
 
 /// Player overlay - full screen player UI
 pub struct PlayerOverlay {

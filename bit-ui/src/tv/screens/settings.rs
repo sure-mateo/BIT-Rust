@@ -69,7 +69,12 @@ impl TvSettingsScreen {
                         description: Some("App language".to_string()),
                         value: "English".to_string(),
                         type_: SettingsItemType::Select,
-                        options: vec!["English".to_string(), "العربية".to_string(), "Français".to_string(), "Español".to_string()],
+                        options: vec![
+                            "English".to_string(),
+                            "العربية".to_string(),
+                            "Français".to_string(),
+                            "Español".to_string(),
+                        ],
                         action: Some("change_language".to_string()),
                     },
                     SettingsItem {
@@ -78,7 +83,11 @@ impl TvSettingsScreen {
                         description: Some("Color theme".to_string()),
                         value: "Dark".to_string(),
                         type_: SettingsItemType::Select,
-                        options: vec!["Dark".to_string(), "Light".to_string(), "System".to_string()],
+                        options: vec![
+                            "Dark".to_string(),
+                            "Light".to_string(),
+                            "System".to_string(),
+                        ],
                         action: Some("change_theme".to_string()),
                     },
                     SettingsItem {
@@ -121,7 +130,12 @@ impl TvSettingsScreen {
                         description: Some("Preferred subtitle language".to_string()),
                         value: "English".to_string(),
                         type_: SettingsItemType::Select,
-                        options: vec!["Off".to_string(), "English".to_string(), "Arabic".to_string(), "Auto".to_string()],
+                        options: vec![
+                            "Off".to_string(),
+                            "English".to_string(),
+                            "Arabic".to_string(),
+                            "Auto".to_string(),
+                        ],
                         action: Some("change_subtitles".to_string()),
                     },
                 ],
@@ -217,7 +231,8 @@ impl TvSettingsScreen {
 
     /// Navigate categories
     pub fn move_category(&mut self, direction: i32) {
-        let new = (self.selected_category as i32 + direction).clamp(0, self.categories.len() as i32 - 1) as usize;
+        let new = (self.selected_category as i32 + direction)
+            .clamp(0, self.categories.len() as i32 - 1) as usize;
         self.selected_category = new;
         self.selected_item = None;
     }
@@ -225,7 +240,9 @@ impl TvSettingsScreen {
     /// Navigate items
     pub fn move_item(&mut self, direction: i32) {
         let cat = &self.categories[self.selected_category];
-        if cat.items.is_empty() { return; }
+        if cat.items.is_empty() {
+            return;
+        }
 
         let current = self.selected_item.unwrap_or(0);
         let new = (current as i32 + direction).clamp(0, cat.items.len() as i32 - 1) as usize;
@@ -235,7 +252,9 @@ impl TvSettingsScreen {
     /// Select current item
     pub fn select_item(&self) -> Option<String> {
         if let Some(item_idx) = self.selected_item {
-            self.categories[self.selected_category].items[item_idx].action.clone()
+            self.categories[self.selected_category].items[item_idx]
+                .action
+                .clone()
         } else {
             None
         }
@@ -246,7 +265,11 @@ impl TvSettingsScreen {
         if let Some(item_idx) = self.selected_item {
             let item = &mut self.categories[self.selected_category].items[item_idx];
             if item.type_ == SettingsItemType::Toggle {
-                item.value = if item.value == "On" { "Off".to_string() } else { "On".to_string() };
+                item.value = if item.value == "On" {
+                    "Off".to_string()
+                } else {
+                    "On".to_string()
+                };
                 return item.action.clone();
             }
         }
@@ -258,8 +281,13 @@ impl TvSettingsScreen {
         if let Some(item_idx) = self.selected_item {
             let item = &mut self.categories[self.selected_category].items[item_idx];
             if item.type_ == SettingsItemType::Select && !item.options.is_empty() {
-                let current_idx = item.options.iter().position(|o| o == &item.value).unwrap_or(0);
-                let new_idx = (current_idx as i32 + direction).clamp(0, item.options.len() as i32 - 1) as usize;
+                let current_idx = item
+                    .options
+                    .iter()
+                    .position(|o| o == &item.value)
+                    .unwrap_or(0);
+                let new_idx = (current_idx as i32 + direction)
+                    .clamp(0, item.options.len() as i32 - 1) as usize;
                 item.value = item.options[new_idx].clone();
                 return item.action.clone();
             }

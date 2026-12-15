@@ -58,18 +58,16 @@ impl TvHomeScreen {
     /// Load content
     pub async fn load(&mut self) -> Result<()> {
         // Build featured content
-        self.featured = vec![
-            FeaturedItem {
-                id: "featured_1".to_string(),
-                title: "Featured Movie".to_string(),
-                description: "Action • 2024 • 2h 15m".to_string(),
-                poster: None,
-                backdrop: None,
-                media_type: "movie".to_string(),
-                action: "play_featured_1".to_string(),
-                badges: vec!["4K".to_string(), "HDR".to_string()],
-            },
-        ];
+        self.featured = vec![FeaturedItem {
+            id: "featured_1".to_string(),
+            title: "Featured Movie".to_string(),
+            description: "Action • 2024 • 2h 15m".to_string(),
+            poster: None,
+            backdrop: None,
+            media_type: "movie".to_string(),
+            action: "play_featured_1".to_string(),
+            badges: vec!["4K".to_string(), "HDR".to_string()],
+        }];
 
         // Build content rows
         self.rows = vec![

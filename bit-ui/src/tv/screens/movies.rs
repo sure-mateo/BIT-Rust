@@ -50,25 +50,39 @@ impl TvMoviesScreen {
     /// Load content
     pub async fn load(&mut self) -> Result<()> {
         self.categories = vec![
-            MovieCategory { id: "popular".to_string(), name: "Popular".to_string(), action: "load_popular".to_string() },
-            MovieCategory { id: "top_rated".to_string(), name: "Top Rated".to_string(), action: "load_top_rated".to_string() },
-            MovieCategory { id: "upcoming".to_string(), name: "Upcoming".to_string(), action: "load_upcoming".to_string() },
-            MovieCategory { id: "now_playing".to_string(), name: "Now Playing".to_string(), action: "load_now_playing".to_string() },
+            MovieCategory {
+                id: "popular".to_string(),
+                name: "Popular".to_string(),
+                action: "load_popular".to_string(),
+            },
+            MovieCategory {
+                id: "top_rated".to_string(),
+                name: "Top Rated".to_string(),
+                action: "load_top_rated".to_string(),
+            },
+            MovieCategory {
+                id: "upcoming".to_string(),
+                name: "Upcoming".to_string(),
+                action: "load_upcoming".to_string(),
+            },
+            MovieCategory {
+                id: "now_playing".to_string(),
+                name: "Now Playing".to_string(),
+                action: "load_now_playing".to_string(),
+            },
         ];
 
         // Sample movies
-        self.movies = vec![
-            MovieItem {
-                id: "movie_1".to_string(),
-                title: "Sample Movie".to_string(),
-                poster: None,
-                year: Some(2024),
-                rating: Some(8.5),
-                quality: Some("4K".to_string()),
-                badges: vec!["HDR".to_string(), "Dolby".to_string()],
-                action: "play_movie_1".to_string(),
-            },
-        ];
+        self.movies = vec![MovieItem {
+            id: "movie_1".to_string(),
+            title: "Sample Movie".to_string(),
+            poster: None,
+            year: Some(2024),
+            rating: Some(8.5),
+            quality: Some("4K".to_string()),
+            badges: vec!["HDR".to_string(), "Dolby".to_string()],
+            action: "play_movie_1".to_string(),
+        }];
 
         Ok(())
     }

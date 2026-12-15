@@ -49,10 +49,26 @@ impl TvLibraryScreen {
         Self {
             theme,
             tabs: vec![
-                LibraryTab { id: "favorites".to_string(), name: "Favorites".to_string(), icon: "heart".to_string() },
-                LibraryTab { id: "history".to_string(), name: "Watch History".to_string(), icon: "clock".to_string() },
-                LibraryTab { id: "watchlist".to_string(), name: "Watchlist".to_string(), icon: "bookmark".to_string() },
-                LibraryTab { id: "playlists".to_string(), name: "Playlists".to_string(), icon: "list-music".to_string() },
+                LibraryTab {
+                    id: "favorites".to_string(),
+                    name: "Favorites".to_string(),
+                    icon: "heart".to_string(),
+                },
+                LibraryTab {
+                    id: "history".to_string(),
+                    name: "Watch History".to_string(),
+                    icon: "clock".to_string(),
+                },
+                LibraryTab {
+                    id: "watchlist".to_string(),
+                    name: "Watchlist".to_string(),
+                    icon: "bookmark".to_string(),
+                },
+                LibraryTab {
+                    id: "playlists".to_string(),
+                    name: "Playlists".to_string(),
+                    icon: "list-music".to_string(),
+                },
             ],
             selected_tab: 0,
             favorites: Vec::new(),
@@ -65,18 +81,34 @@ impl TvLibraryScreen {
     /// Load content
     pub async fn load(&mut self) -> Result<()> {
         // Sample data
-        self.favorites = vec![
-            LibraryItem { id: "fav_1".to_string(), title: "Favorite Channel".to_string(), poster: None, subtitle: Some("Sports".to_string()), action: "play_fav_1".to_string() },
-        ];
-        self.watch_history = vec![
-            LibraryItem { id: "hist_1".to_string(), title: "Watched Movie".to_string(), poster: None, subtitle: Some("2 hours ago".to_string()), action: "play_hist_1".to_string() },
-        ];
-        self.watchlist = vec![
-            LibraryItem { id: "wl_1".to_string(), title: "To Watch".to_string(), poster: None, subtitle: Some("Added yesterday".to_string()), action: "play_wl_1".to_string() },
-        ];
-        self.playlists = vec![
-            PlaylistItem { id: "pl_1".to_string(), name: "My Playlist".to_string(), item_count: 10, poster: None, action: "open_pl_1".to_string() },
-        ];
+        self.favorites = vec![LibraryItem {
+            id: "fav_1".to_string(),
+            title: "Favorite Channel".to_string(),
+            poster: None,
+            subtitle: Some("Sports".to_string()),
+            action: "play_fav_1".to_string(),
+        }];
+        self.watch_history = vec![LibraryItem {
+            id: "hist_1".to_string(),
+            title: "Watched Movie".to_string(),
+            poster: None,
+            subtitle: Some("2 hours ago".to_string()),
+            action: "play_hist_1".to_string(),
+        }];
+        self.watchlist = vec![LibraryItem {
+            id: "wl_1".to_string(),
+            title: "To Watch".to_string(),
+            poster: None,
+            subtitle: Some("Added yesterday".to_string()),
+            action: "play_wl_1".to_string(),
+        }];
+        self.playlists = vec![PlaylistItem {
+            id: "pl_1".to_string(),
+            name: "My Playlist".to_string(),
+            item_count: 10,
+            poster: None,
+            action: "open_pl_1".to_string(),
+        }];
 
         Ok(())
     }

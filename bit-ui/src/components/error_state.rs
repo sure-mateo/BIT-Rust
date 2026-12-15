@@ -64,7 +64,10 @@ impl ErrorState {
     pub fn network_error(theme: Arc<ThemeManager>) -> Self {
         Self::new(theme)
             .with_title("Connection Error".to_string())
-            .with_message("Unable to connect to the server. Please check your internet connection.".to_string())
+            .with_message(
+                "Unable to connect to the server. Please check your internet connection."
+                    .to_string(),
+            )
             .with_code("NETWORK_ERROR".to_string())
             .with_retry("retry".to_string())
     }

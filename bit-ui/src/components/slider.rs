@@ -237,11 +237,19 @@ impl RangeSlider {
     }
 
     pub fn min_percentage(&self) -> f64 {
-        if self.max == self.min { 0.0 } else { ((self.min_value - self.min) / (self.max - self.min)) * 100.0 }
+        if self.max == self.min {
+            0.0
+        } else {
+            ((self.min_value - self.min) / (self.max - self.min)) * 100.0
+        }
     }
 
     pub fn max_percentage(&self) -> f64 {
-        if self.max == self.min { 0.0 } else { ((self.max_value - self.min) / (self.max - self.min)) * 100.0 }
+        if self.max == self.min {
+            0.0
+        } else {
+            ((self.max_value - self.min) / (self.max - self.min)) * 100.0
+        }
     }
 
     pub fn render(&self) -> RangeSliderRenderData {

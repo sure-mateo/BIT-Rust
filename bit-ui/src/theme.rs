@@ -2,9 +2,9 @@
 //!
 //! Implements iOS 26 Liquid Glass design language with dark mode support
 
-use std::sync::Arc;
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 use tracing::debug;
 
 use super::{ThemeMode, UiDensity};
@@ -161,28 +161,69 @@ impl Theme {
     --z-player: 500;
 }
 "#,
-            self.colors.bg_primary, self.colors.bg_secondary, self.colors.bg_tertiary,
-            self.colors.bg_hover, self.colors.bg_active,
-            self.colors.text_primary, self.colors.text_secondary, self.colors.text_tertiary,
+            self.colors.bg_primary,
+            self.colors.bg_secondary,
+            self.colors.bg_tertiary,
+            self.colors.bg_hover,
+            self.colors.bg_active,
+            self.colors.text_primary,
+            self.colors.text_secondary,
+            self.colors.text_tertiary,
             self.colors.text_inverse,
-            self.colors.border_primary, self.colors.border_secondary, self.colors.border_focus,
-            self.accent.hex, self.accent.hover_hex, self.accent.light_hex,
-            self.colors.success, self.colors.warning, self.colors.error, self.colors.info,
-            self.glass.background, self.glass.border, self.glass.shadow, self.glass.blur, self.glass.intensity,
-            self.spacing.xs, self.spacing.sm, self.spacing.md, self.spacing.lg, self.spacing.xl,
-            self.spacing.xxl, self.spacing.xxxl,
-            self.typography.font_family, self.typography.size_xs, self.typography.size_sm,
-            self.typography.size_md, self.typography.size_lg, self.typography.size_xl,
-            self.typography.size_2xl, self.typography.size_3xl, self.typography.size_4xl,
-            self.typography.weight_normal, self.typography.weight_medium,
-            self.typography.weight_semibold, self.typography.weight_bold,
-            self.spacing.radius_xs, self.spacing.radius_sm, self.spacing.radius_md,
-            self.spacing.radius_lg, self.spacing.radius_xl, self.spacing.radius_2xl,
-            self.effects.shadow_xs, self.effects.shadow_sm, self.effects.shadow_md,
-            self.effects.shadow_lg, self.effects.shadow_xl, self.effects.shadow_glass,
-            self.animation.fast, self.animation.normal, self.animation.slow,
-            self.animation.slower, self.animation.easing_standard,
-            self.animation.easing_emphasized, self.animation.easing_decelerate
+            self.colors.border_primary,
+            self.colors.border_secondary,
+            self.colors.border_focus,
+            self.accent.hex,
+            self.accent.hover_hex,
+            self.accent.light_hex,
+            self.colors.success,
+            self.colors.warning,
+            self.colors.error,
+            self.colors.info,
+            self.glass.background,
+            self.glass.border,
+            self.glass.shadow,
+            self.glass.blur,
+            self.glass.intensity,
+            self.spacing.xs,
+            self.spacing.sm,
+            self.spacing.md,
+            self.spacing.lg,
+            self.spacing.xl,
+            self.spacing.xxl,
+            self.spacing.xxxl,
+            self.typography.font_family,
+            self.typography.size_xs,
+            self.typography.size_sm,
+            self.typography.size_md,
+            self.typography.size_lg,
+            self.typography.size_xl,
+            self.typography.size_2xl,
+            self.typography.size_3xl,
+            self.typography.size_4xl,
+            self.typography.weight_normal,
+            self.typography.weight_medium,
+            self.typography.weight_semibold,
+            self.typography.weight_bold,
+            self.spacing.radius_xs,
+            self.spacing.radius_sm,
+            self.spacing.radius_md,
+            self.spacing.radius_lg,
+            self.spacing.radius_xl,
+            self.spacing.radius_2xl,
+            self.effects.shadow_xs,
+            self.effects.shadow_sm,
+            self.effects.shadow_md,
+            self.effects.shadow_lg,
+            self.effects.shadow_xl,
+            self.effects.shadow_glass,
+            self.animation.fast,
+            self.animation.normal,
+            self.animation.slow,
+            self.animation.slower,
+            self.animation.easing_standard,
+            self.animation.easing_emphasized,
+            self.animation.easing_decelerate
         )
     }
 
@@ -760,7 +801,12 @@ impl LiquidGlass {
             ),
             GlassVariant::Card => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border: 1px solid {}; box-shadow: {}; border-radius: {}px;",
-                glass.background, glass.blur, glass.blur, glass.border, glass.shadow, theme.spacing.radius_lg
+                glass.background,
+                glass.blur,
+                glass.blur,
+                glass.border,
+                glass.shadow,
+                theme.spacing.radius_lg
             ),
             GlassVariant::Overlay => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border: 1px solid {}; box-shadow: {};",
@@ -768,23 +814,35 @@ impl LiquidGlass {
             ),
             GlassVariant::Navigation => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border-bottom: 1px solid {}; box-shadow: {};",
-                glass.background, glass.blur, glass.blur, glass.border,
+                glass.background,
+                glass.blur,
+                glass.blur,
+                glass.border,
                 "0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1)"
             ),
             GlassVariant::Player => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border: 1px solid {}; box-shadow: {};",
-                "rgba(0,0,0,0.85)", glass.blur, glass.blur, glass.border,
+                "rgba(0,0,0,0.85)",
+                glass.blur,
+                glass.blur,
+                glass.border,
                 "0 16px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)"
             ),
             GlassVariant::Button => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border: 1px solid {}; box-shadow: {}; border-radius: {}px;",
-                glass.background, glass.blur, glass.blur, glass.border,
+                glass.background,
+                glass.blur,
+                glass.blur,
+                glass.border,
                 "0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)",
                 theme.spacing.radius_md
             ),
             GlassVariant::Input => format!(
                 "background: {}; backdrop-filter: {}; -webkit-backdrop-filter: {}; border: 1px solid {}; box-shadow: {}; border-radius: {}px;",
-                "rgba(255,255,255,0.05)", glass.blur, glass.blur, glass.border,
+                "rgba(255,255,255,0.05)",
+                glass.blur,
+                glass.blur,
+                glass.border,
                 "inset 0 2px 4px rgba(0,0,0,0.3)",
                 theme.spacing.radius_md
             ),
@@ -813,7 +871,8 @@ impl LiquidGlass {
     );
     pointer-events: none;
     z-index: 1;
-}"#.to_string()
+}"#
+        .to_string()
     }
 
     /// Generate noise texture CSS

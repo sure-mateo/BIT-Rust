@@ -18,9 +18,7 @@ pub struct GitHubReleases {
 impl GitHubReleases {
     /// Create new GitHub releases client
     pub fn new(repo: String) -> Result<Self> {
-        let http = Client::builder()
-            .user_agent("BIT-Live-Updater")
-            .build()?;
+        let http = Client::builder().user_agent("BIT-Live-Updater").build()?;
 
         Ok(Self {
             http,
@@ -55,8 +53,12 @@ impl GitHubReleases {
 
         let mut result = Vec::new();
         for rel in releases {
-            if rel.draft { continue; }
-            if rel.prerelease && !include_prereleases { continue; }
+            if rel.draft {
+                continue;
+            }
+            if rel.prerelease && !include_prereleases {
+                continue;
+            }
 
             result.push(Release {
                 version: semver::Version::parse(&rel.tag_name.trim_start_matches('v'))?,

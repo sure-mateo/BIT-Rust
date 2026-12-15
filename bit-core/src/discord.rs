@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
-use discord_rich_presence::{activity, DiscordIpc, DiscordIpcClient};
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use tracing::{debug, info, warn};
@@ -44,7 +44,9 @@ impl DiscordRichPresence {
         }
 
         if self.config.application_id.is_empty() {
-            return Err(Error::Discord("Discord application ID not configured".to_string()));
+            return Err(Error::Discord(
+                "Discord application ID not configured".to_string(),
+            ));
         }
 
         // Load saved config from database
@@ -64,8 +66,7 @@ impl DiscordRichPresence {
         let client = DiscordIpcClient::new(&self.config.application_id)
             .context("Failed to create Discord IPC client")?;
 
-        client.connect()
-            .context("Failed to connect to Discord")?;
+        client.connect().context("Failed to connect to Discord")?;
 
         *self.client.write().await = Some(client);
         *self.connected.write().await = true;
@@ -99,7 +100,8 @@ impl DiscordRichPresence {
         let activity = self.build_activity(&state).await?;
 
         if let Some(client) = self.client.write().await.as_mut() {
-            client.set_activity(activity)
+            client
+                .set_activity(activity)
                 .context("Failed to set Discord activity")?;
         }
 
@@ -115,7 +117,8 @@ impl DiscordRichPresence {
         }
 
         if let Some(client) = self.client.write().await.as_mut() {
-            client.clear_activity()
+            client
+                .clear_activity()
                 .context("Failed to clear Discord activity")?;
         }
 
@@ -132,31 +135,38 @@ impl DiscordRichPresence {
         if state.playing && state.duration > 0.0 {
             let start = chrono::Utc::now() - chrono::Duration::seconds(state.current_time as i64);
             let end = start + chrono::Duration::seconds(state.duration as i64);
-            act = act.timestamps(activity::Timestamps::new()
-                .start(start.timestamp() as i64)
-                .end(end.timestamp() as i64));
+            act = act.timestamps(
+                activity::Timestamps::new()
+                    .start(start.timestamp() as i64)
+                    .end(end.timestamp() as i64),
+            );
         } else if state.playing {
             let start = chrono::Utc::now() - chrono::Duration::seconds(state.current_time as i64);
-            act = act.timestamps(activity::Timestamps::new()
-                .start(start.timestamp() as i64));
+            act = act.timestamps(activity::Timestamps::new().start(start.timestamp() as i64));
         }
 
         // Assets
-        act = act.assets(activity::Assets::new()
-            .large_image(&self.config.large_image_key)
-            .large_text(&self.config.large_image_text)
-            .small_image(&self.config.small_image_key)
-            .small_text(&self.config.small_image_text));
+        act = act.assets(
+            activity::Assets::new()
+                .large_image(&self.config.large_image_key)
+                .large_text(&self.config.large_image_text)
+                .small_image(&self.config.small_image_key)
+                .small_text(&self.config.small_image_text),
+        );
 
         // Buttons (max 2)
         if self.config.buttons.len() >= 1 {
-            act = act.buttons(vec![
-                activity::Button::new(&self.config.buttons[0].label, &self.config.buttons[0].url),
-            ]);
+            act = act.buttons(vec![activity::Button::new(
+                &self.config.buttons[0].label,
+                &self.config.buttons[0].url,
+            )]);
         }
         if self.config.buttons.len() >= 2 {
             if let Some(btns) = act.buttons.as_mut() {
-                btns.push(activity::Button::new(&self.config.buttons[1].label, &self.config.buttons[1].url));
+                btns.push(activity::Button::new(
+                    &self.config.buttons[1].label,
+                    &self.config.buttons[1].url,
+                ));
             }
         }
 
@@ -250,11 +260,11 @@ impl DiscordRichPresence {
 
 /// Discord OAuth2 helper for getting user token
 pub mod oauth {
-    use std::collections::HashMap;
+    use crate::error::{Error, Result};
     use anyhow::Context;
     use reqwest::Client;
     use serde::{Deserialize, Serialize};
-    use crate::error::{Error, Result};
+    use std::collections::HashMap;
 
     /// Discord OAuth2 configuration
     #[derive(Debug, Clone)]
@@ -312,16 +322,24 @@ pub mod oauth {
                 ("redirect_uri", &self.config.redirect_uri),
             ];
 
-            let response = self.http.post("https://discord.com/api/oauth2/token")
+            let response = self
+                .http
+                .post("https://discord.com/api/oauth2/token")
                 .form(&params)
                 .send()
                 .await?;
 
             if !response.status().is_success() {
-                return Err(Error::Discord(format!("Token exchange failed: {}", response.status())));
+                return Err(Error::Discord(format!(
+                    "Token exchange failed: {}",
+                    response.status()
+                )));
             }
 
-            response.json().await.map_err(|e| Error::Discord(e.to_string()))
+            response
+                .json()
+                .await
+                .map_err(|e| Error::Discord(e.to_string()))
         }
 
         /// Refresh access token
@@ -333,30 +351,46 @@ pub mod oauth {
                 ("refresh_token", refresh_token),
             ];
 
-            let response = self.http.post("https://discord.com/api/oauth2/token")
+            let response = self
+                .http
+                .post("https://discord.com/api/oauth2/token")
                 .form(&params)
                 .send()
                 .await?;
 
             if !response.status().is_success() {
-                return Err(Error::Discord(format!("Token refresh failed: {}", response.status())));
+                return Err(Error::Discord(format!(
+                    "Token refresh failed: {}",
+                    response.status()
+                )));
             }
 
-            response.json().await.map_err(|e| Error::Discord(e.to_string()))
+            response
+                .json()
+                .await
+                .map_err(|e| Error::Discord(e.to_string()))
         }
 
         /// Get user info
         pub async fn get_user(&self, access_token: &str) -> Result<DiscordUser> {
-            let response = self.http.get("https://discord.com/api/users/@me")
+            let response = self
+                .http
+                .get("https://discord.com/api/users/@me")
                 .bearer_auth(access_token)
                 .send()
                 .await?;
 
             if !response.status().is_success() {
-                return Err(Error::Discord(format!("Failed to get user: {}", response.status())));
+                return Err(Error::Discord(format!(
+                    "Failed to get user: {}",
+                    response.status()
+                )));
             }
 
-            response.json().await.map_err(|e| Error::Discord(e.to_string()))
+            response
+                .json()
+                .await
+                .map_err(|e| Error::Discord(e.to_string()))
         }
     }
 
@@ -393,10 +427,10 @@ pub mod oauth {
 
 /// Discord Webhook for notifications
 pub mod webhook {
+    use crate::error::{Error, Result};
     use anyhow::Context;
     use reqwest::Client;
     use serde::{Deserialize, Serialize};
-    use crate::error::{Error, Result};
 
     /// Discord webhook client
     pub struct DiscordWebhook {
@@ -436,13 +470,13 @@ pub mod webhook {
 
         /// Execute webhook
         async fn execute(&self, payload: WebhookPayload) -> Result<()> {
-            let response = self.http.post(&self.url)
-                .json(&payload)
-                .send()
-                .await?;
+            let response = self.http.post(&self.url).json(&payload).send().await?;
 
             if !response.status().is_success() {
-                return Err(Error::Discord(format!("Webhook failed: {}", response.status())));
+                return Err(Error::Discord(format!(
+                    "Webhook failed: {}",
+                    response.status()
+                )));
             }
             Ok(())
         }

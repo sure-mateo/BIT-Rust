@@ -6,10 +6,13 @@ use anyhow::Result;
 use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
+use crate::components::{
+    CategoryRow, ContinueWatchingRow, EmptyState, Header, HeroBanner, LoadingIndicator, Sidebar,
+    TabBar, TrendingRow,
+};
 use crate::theme::ThemeManager;
-use crate::components::{Sidebar, Header, TabBar, LoadingIndicator, EmptyState, HeroBanner, ContinueWatchingRow, TrendingRow, CategoryRow};
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Home screen
 pub struct HomeScreen {

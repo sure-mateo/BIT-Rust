@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::{AudioTrack, AudioTrackManager};
-use crate::theme::ThemeManager;
 use crate::player::audio_track::languages;
+use crate::theme::ThemeManager;
+use bit_player::{AudioTrack, AudioTrackManager};
 
 /// Audio track selector component
 pub struct AudioSelector {

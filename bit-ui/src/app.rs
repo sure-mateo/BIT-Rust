@@ -10,16 +10,18 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 use tokio::sync::RwLock;
 use tracing::{debug, info};
 
-use bit_core::{Config, Database, CryptoService, models::*};
+use bit_core::{Config, CryptoService, Database, models::*};
 use bit_player::PlayerControls;
 
-use super::theme::{Theme, ThemeManager, ThemeMode, UiDensity};
-use super::navigation::NavigationController;
-use super::screens::{HomeScreen, LiveScreen, MoviesScreen, SeriesScreen, LibraryScreen, SearchScreen, SettingsScreen};
-use super::player_ui::PlayerOverlay;
 use super::account::AccountDashboard;
+use super::components::{EmptyState, ErrorState, Header, LoadingIndicator, Sidebar, TabBar};
+use super::navigation::NavigationController;
+use super::player_ui::PlayerOverlay;
+use super::screens::{
+    HomeScreen, LibraryScreen, LiveScreen, MoviesScreen, SearchScreen, SeriesScreen, SettingsScreen,
+};
 use super::settings::SettingsManager;
-use super::components::{Sidebar, Header, TabBar, LoadingIndicator, EmptyState, ErrorState};
+use super::theme::{Theme, ThemeManager, ThemeMode, UiDensity};
 
 /// Main application
 pub struct BitApp {
@@ -116,7 +118,11 @@ impl BitApp {
     }
 
     /// Apply theme to window
-    fn apply_theme_to_window(&self, window: &slint::Window, theme: &super::theme::SlintTheme) -> Result<()> {
+    fn apply_theme_to_window(
+        &self,
+        window: &slint::Window,
+        theme: &super::theme::SlintTheme,
+    ) -> Result<()> {
         // Set CSS variables on window
         let css = theme.to_css_vars();
         // In real implementation, inject CSS into webview or apply to Slint
@@ -144,7 +150,9 @@ impl BitApp {
     /// Set current user
     pub async fn set_user(&self, user: User) -> Result<()> {
         *self.user.write().await = Some(user.clone());
-        self.settings_manager.set_setting("user_id", &user.id.to_string()).await?;
+        self.settings_manager
+            .set_setting("user_id", &user.id.to_string())
+            .await?;
         self.navigation.set_user_logged_in(true).await;
         Ok(())
     }

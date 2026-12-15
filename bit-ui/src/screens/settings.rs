@@ -5,10 +5,10 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
-use crate::theme::ThemeManager;
 use crate::settings::SettingsManager;
+use crate::theme::ThemeManager;
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Settings screen
 pub struct SettingsScreen {
@@ -100,7 +100,9 @@ impl SettingsScreen {
                             SettingsItem {
                                 id: "minimize_to_tray".to_string(),
                                 name: "Minimize to Tray".to_string(),
-                                description: Some("Minimize to system tray instead of taskbar".to_string()),
+                                description: Some(
+                                    "Minimize to system tray instead of taskbar".to_string(),
+                                ),
                                 type_: SettingsItemType::Bool,
                                 value: serde_json::json!(self.config.ui.minimize_to_tray),
                                 options: None,
@@ -117,105 +119,109 @@ impl SettingsScreen {
                 id: "appearance".to_string(),
                 name: "Appearance".to_string(),
                 icon: "palette".to_string(),
-                sections: vec![
-                    SettingsSection {
-                        id: "theme".to_string(),
-                        name: "Theme".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "theme_mode".to_string(),
-                                name: "Theme Mode".to_string(),
-                                description: Some("Choose color theme".to_string()),
-                                type_: SettingsItemType::Select,
-                                value: serde_json::json!(format!("{:?}", self.config.ui.theme).to_lowercase()),
-                                options: Some(vec![
-                                    serde_json::json!({"value": "dark", "label": "Dark"}),
-                                    serde_json::json!({"value": "light", "label": "Light"}),
-                                    serde_json::json!({"value": "system", "label": "System"}),
-                                ]),
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "ui_density".to_string(),
-                                name: "UI Density".to_string(),
-                                description: Some("Full or Lite mode for performance".to_string()),
-                                type_: SettingsItemType::Select,
-                                value: serde_json::json!(format!("{:?}", self.config.ui.density).to_lowercase()),
-                                options: Some(vec![
-                                    serde_json::json!({"value": "full", "label": "Full"}),
-                                    serde_json::json!({"value": "lite", "label": "Lite"}),
-                                ]),
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: true,
-                            },
-                            SettingsItem {
-                                id: "accent_color".to_string(),
-                                name: "Accent Color".to_string(),
-                                description: Some("Choose accent color".to_string()),
-                                type_: SettingsItemType::Color,
-                                value: serde_json::json!(self.config.ui.accent_color),
-                                options: Some(SettingsManager::accent_options()),
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "animations".to_string(),
-                                name: "Animations".to_string(),
-                                description: Some("Enable UI animations".to_string()),
-                                type_: SettingsItemType::Bool,
-                                value: serde_json::json!(self.config.ui.animations_enabled),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "liquid_glass".to_string(),
-                                name: "Liquid Glass".to_string(),
-                                description: Some("Enable Liquid Glass effects (iOS 26 style)".to_string()),
-                                type_: SettingsItemType::Bool,
-                                value: serde_json::json!(self.config.ui.liquid_glass_enabled),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "glass_intensity".to_string(),
-                                name: "Glass Intensity".to_string(),
-                                description: Some("Glass effect intensity".to_string()),
-                                type_: SettingsItemType::Float,
-                                value: serde_json::json!(self.config.ui.liquid_glass_intensity),
-                                options: None,
-                                min: Some(0.0),
-                                max: Some(1.0),
-                                step: Some(0.1),
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "font_scale".to_string(),
-                                name: "Font Scale".to_string(),
-                                description: Some("Adjust font size".to_string()),
-                                type_: SettingsItemType::Float,
-                                value: serde_json::json!(self.config.ui.font_scale),
-                                options: None,
-                                min: Some(0.8),
-                                max: Some(1.5),
-                                step: Some(0.05),
-                                requires_restart: false,
-                            },
-                        ],
-                    },
-                ],
+                sections: vec![SettingsSection {
+                    id: "theme".to_string(),
+                    name: "Theme".to_string(),
+                    items: vec![
+                        SettingsItem {
+                            id: "theme_mode".to_string(),
+                            name: "Theme Mode".to_string(),
+                            description: Some("Choose color theme".to_string()),
+                            type_: SettingsItemType::Select,
+                            value: serde_json::json!(
+                                format!("{:?}", self.config.ui.theme).to_lowercase()
+                            ),
+                            options: Some(vec![
+                                serde_json::json!({"value": "dark", "label": "Dark"}),
+                                serde_json::json!({"value": "light", "label": "Light"}),
+                                serde_json::json!({"value": "system", "label": "System"}),
+                            ]),
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "ui_density".to_string(),
+                            name: "UI Density".to_string(),
+                            description: Some("Full or Lite mode for performance".to_string()),
+                            type_: SettingsItemType::Select,
+                            value: serde_json::json!(
+                                format!("{:?}", self.config.ui.density).to_lowercase()
+                            ),
+                            options: Some(vec![
+                                serde_json::json!({"value": "full", "label": "Full"}),
+                                serde_json::json!({"value": "lite", "label": "Lite"}),
+                            ]),
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: true,
+                        },
+                        SettingsItem {
+                            id: "accent_color".to_string(),
+                            name: "Accent Color".to_string(),
+                            description: Some("Choose accent color".to_string()),
+                            type_: SettingsItemType::Color,
+                            value: serde_json::json!(self.config.ui.accent_color),
+                            options: Some(SettingsManager::accent_options()),
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "animations".to_string(),
+                            name: "Animations".to_string(),
+                            description: Some("Enable UI animations".to_string()),
+                            type_: SettingsItemType::Bool,
+                            value: serde_json::json!(self.config.ui.animations_enabled),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "liquid_glass".to_string(),
+                            name: "Liquid Glass".to_string(),
+                            description: Some(
+                                "Enable Liquid Glass effects (iOS 26 style)".to_string(),
+                            ),
+                            type_: SettingsItemType::Bool,
+                            value: serde_json::json!(self.config.ui.liquid_glass_enabled),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "glass_intensity".to_string(),
+                            name: "Glass Intensity".to_string(),
+                            description: Some("Glass effect intensity".to_string()),
+                            type_: SettingsItemType::Float,
+                            value: serde_json::json!(self.config.ui.liquid_glass_intensity),
+                            options: None,
+                            min: Some(0.0),
+                            max: Some(1.0),
+                            step: Some(0.1),
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "font_scale".to_string(),
+                            name: "Font Scale".to_string(),
+                            description: Some("Adjust font size".to_string()),
+                            type_: SettingsItemType::Float,
+                            value: serde_json::json!(self.config.ui.font_scale),
+                            options: None,
+                            min: Some(0.8),
+                            max: Some(1.5),
+                            step: Some(0.05),
+                            requires_restart: false,
+                        },
+                    ],
+                }],
             },
             SettingsCategory {
                 id: "player".to_string(),
@@ -279,7 +285,9 @@ impl SettingsScreen {
                                 name: "Default Subtitle Language".to_string(),
                                 description: Some("Preferred subtitle language".to_string()),
                                 type_: SettingsItemType::Select,
-                                value: serde_json::json!(self.config.player.default_subtitle_language),
+                                value: serde_json::json!(
+                                    self.config.player.default_subtitle_language
+                                ),
                                 options: Some(SettingsManager::language_options()),
                                 min: None,
                                 max: None,
@@ -424,20 +432,18 @@ impl SettingsScreen {
                     SettingsSection {
                         id: "custom_source".to_string(),
                         name: "Custom Source".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "stream_url".to_string(),
-                                name: "M3U/XTREAM URL".to_string(),
-                                description: Some("Custom playlist URL".to_string()),
-                                type_: SettingsItemType::String,
-                                value: serde_json::json!(self.config.app.default_language), // placeholder
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                        ],
+                        items: vec![SettingsItem {
+                            id: "stream_url".to_string(),
+                            name: "M3U/XTREAM URL".to_string(),
+                            description: Some("Custom playlist URL".to_string()),
+                            type_: SettingsItemType::String,
+                            value: serde_json::json!(self.config.app.default_language), // placeholder
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        }],
                     },
                 ],
             },
@@ -455,7 +461,9 @@ impl SettingsScreen {
                                 name: "Proxy URL".to_string(),
                                 description: Some("HTTP/SOCKS proxy".to_string()),
                                 type_: SettingsItemType::String,
-                                value: serde_json::json!(self.config.network.proxy_url.as_deref().unwrap_or("")),
+                                value: serde_json::json!(
+                                    self.config.network.proxy_url.as_deref().unwrap_or("")
+                                ),
                                 options: None,
                                 min: None,
                                 max: None,
@@ -467,7 +475,9 @@ impl SettingsScreen {
                                 name: "DNS over HTTPS".to_string(),
                                 description: Some("DoH endpoint".to_string()),
                                 type_: SettingsItemType::String,
-                                value: serde_json::json!(self.config.network.doh_endpoint.as_deref().unwrap_or("")),
+                                value: serde_json::json!(
+                                    self.config.network.doh_endpoint.as_deref().unwrap_or("")
+                                ),
                                 options: None,
                                 min: None,
                                 max: None,
@@ -479,20 +489,18 @@ impl SettingsScreen {
                     SettingsSection {
                         id: "cache".to_string(),
                         name: "Cache".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "clear_cache".to_string(),
-                                name: "Clear Cache".to_string(),
-                                description: Some("Clear all cached data".to_string()),
-                                type_: SettingsItemType::Action,
-                                value: serde_json::json!(null),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                        ],
+                        items: vec![SettingsItem {
+                            id: "clear_cache".to_string(),
+                            name: "Clear Cache".to_string(),
+                            description: Some("Clear all cached data".to_string()),
+                            type_: SettingsItemType::Action,
+                            value: serde_json::json!(null),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        }],
                     },
                 ],
             },
@@ -567,62 +575,60 @@ impl SettingsScreen {
                 id: "discord".to_string(),
                 name: "Discord Rich Presence".to_string(),
                 icon: "discord".to_string(),
-                sections: vec![
-                    SettingsSection {
-                        id: "discord_rpc".to_string(),
-                        name: "Rich Presence".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "discord_enabled".to_string(),
-                                name: "Enable".to_string(),
-                                description: Some("Show what you're watching on Discord".to_string()),
-                                type_: SettingsItemType::Bool,
-                                value: serde_json::json!(self.config.discord.enabled),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "discord_app_id".to_string(),
-                                name: "Application ID".to_string(),
-                                description: Some("Discord application ID".to_string()),
-                                type_: SettingsItemType::String,
-                                value: serde_json::json!(self.config.discord.application_id),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: true,
-                            },
-                            SettingsItem {
-                                id: "discord_show_title".to_string(),
-                                name: "Show Title".to_string(),
-                                description: Some("Display media title".to_string()),
-                                type_: SettingsItemType::Bool,
-                                value: serde_json::json!(self.config.discord.show_title),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                            SettingsItem {
-                                id: "discord_show_progress".to_string(),
-                                name: "Show Progress".to_string(),
-                                description: Some("Display playback progress".to_string()),
-                                type_: SettingsItemType::Bool,
-                                value: serde_json::json!(self.config.discord.show_progress),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: false,
-                            },
-                        ],
-                    },
-                ],
+                sections: vec![SettingsSection {
+                    id: "discord_rpc".to_string(),
+                    name: "Rich Presence".to_string(),
+                    items: vec![
+                        SettingsItem {
+                            id: "discord_enabled".to_string(),
+                            name: "Enable".to_string(),
+                            description: Some("Show what you're watching on Discord".to_string()),
+                            type_: SettingsItemType::Bool,
+                            value: serde_json::json!(self.config.discord.enabled),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "discord_app_id".to_string(),
+                            name: "Application ID".to_string(),
+                            description: Some("Discord application ID".to_string()),
+                            type_: SettingsItemType::String,
+                            value: serde_json::json!(self.config.discord.application_id),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: true,
+                        },
+                        SettingsItem {
+                            id: "discord_show_title".to_string(),
+                            name: "Show Title".to_string(),
+                            description: Some("Display media title".to_string()),
+                            type_: SettingsItemType::Bool,
+                            value: serde_json::json!(self.config.discord.show_title),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                        SettingsItem {
+                            id: "discord_show_progress".to_string(),
+                            name: "Show Progress".to_string(),
+                            description: Some("Display playback progress".to_string()),
+                            type_: SettingsItemType::Bool,
+                            value: serde_json::json!(self.config.discord.show_progress),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: false,
+                        },
+                    ],
+                }],
             },
             SettingsCategory {
                 id: "advanced".to_string(),
@@ -650,7 +656,9 @@ impl SettingsScreen {
                                 name: "Update Channel".to_string(),
                                 description: Some("Release channel".to_string()),
                                 type_: SettingsItemType::Select,
-                                value: serde_json::json!(format!("{:?}", self.config.updater.channel).to_lowercase()),
+                                value: serde_json::json!(
+                                    format!("{:?}", self.config.updater.channel).to_lowercase()
+                                ),
                                 options: Some(vec![
                                     serde_json::json!({"value": "stable", "label": "Stable"}),
                                     serde_json::json!({"value": "beta", "label": "Beta"}),
@@ -667,44 +675,40 @@ impl SettingsScreen {
                     SettingsSection {
                         id: "logging".to_string(),
                         name: "Logging".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "log_level".to_string(),
-                                name: "Log Level".to_string(),
-                                description: Some("Logging verbosity".to_string()),
-                                type_: SettingsItemType::Select,
-                                value: serde_json::json!(self.config.logging.level),
-                                options: Some(vec![
-                                    serde_json::json!({"value": "trace", "label": "Trace"}),
-                                    serde_json::json!({"value": "debug", "label": "Debug"}),
-                                    serde_json::json!({"value": "info", "label": "Info"}),
-                                    serde_json::json!({"value": "warn", "label": "Warn"}),
-                                    serde_json::json!({"value": "error", "label": "Error"}),
-                                ]),
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: true,
-                            },
-                        ],
+                        items: vec![SettingsItem {
+                            id: "log_level".to_string(),
+                            name: "Log Level".to_string(),
+                            description: Some("Logging verbosity".to_string()),
+                            type_: SettingsItemType::Select,
+                            value: serde_json::json!(self.config.logging.level),
+                            options: Some(vec![
+                                serde_json::json!({"value": "trace", "label": "Trace"}),
+                                serde_json::json!({"value": "debug", "label": "Debug"}),
+                                serde_json::json!({"value": "info", "label": "Info"}),
+                                serde_json::json!({"value": "warn", "label": "Warn"}),
+                                serde_json::json!({"value": "error", "label": "Error"}),
+                            ]),
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: true,
+                        }],
                     },
                     SettingsSection {
                         id: "debug".to_string(),
                         name: "Debug".to_string(),
-                        items: vec![
-                            SettingsItem {
-                                id: "reset_settings".to_string(),
-                                name: "Reset All Settings".to_string(),
-                                description: Some("Reset to defaults".to_string()),
-                                type_: SettingsItemType::Action,
-                                value: serde_json::json!(null),
-                                options: None,
-                                min: None,
-                                max: None,
-                                step: None,
-                                requires_restart: true,
-                            },
-                        ],
+                        items: vec![SettingsItem {
+                            id: "reset_settings".to_string(),
+                            name: "Reset All Settings".to_string(),
+                            description: Some("Reset to defaults".to_string()),
+                            type_: SettingsItemType::Action,
+                            value: serde_json::json!(null),
+                            options: None,
+                            min: None,
+                            max: None,
+                            step: None,
+                            requires_restart: true,
+                        }],
                     },
                 ],
             },
@@ -712,7 +716,11 @@ impl SettingsScreen {
     }
 
     /// Handle setting change
-    pub async fn on_setting_changed(&self, setting_id: &str, value: serde_json::Value) -> Result<()> {
+    pub async fn on_setting_changed(
+        &self,
+        setting_id: &str,
+        value: serde_json::Value,
+    ) -> Result<()> {
         match setting_id {
             "theme_mode" => {
                 let mode = match value.as_str() {
@@ -743,7 +751,9 @@ impl SettingsScreen {
                 }
             }
             _ => {
-                self.settings_manager.set_setting(setting_id, &value.to_string()).await?;
+                self.settings_manager
+                    .set_setting(setting_id, &value.to_string())
+                    .await?;
             }
         }
         Ok(())
@@ -805,14 +815,12 @@ mod tests {
 
     #[test]
     fn test_settings_categories() {
-        let cats = vec![
-            SettingsCategory {
-                id: "test".to_string(),
-                name: "Test".to_string(),
-                icon: "test".to_string(),
-                sections: vec![],
-            }
-        ];
+        let cats = vec![SettingsCategory {
+            id: "test".to_string(),
+            name: "Test".to_string(),
+            icon: "test".to_string(),
+            sections: vec![],
+        }];
         assert_eq!(cats.len(), 1);
     }
 }

@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::models::Channel;
 use crate::theme::ThemeManager;
+use bit_core::models::Channel;
 
 /// Channel card component for Live TV
 pub struct ChannelCard {
@@ -24,10 +24,10 @@ pub struct ChannelCard {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChannelCardVariant {
-    Grid,       // Grid view with logo
-    List,       // List view with details
-    Compact,    // Compact for EPG
-    Featured,   // Large featured channel
+    Grid,     // Grid view with logo
+    List,     // List view with details
+    Compact,  // Compact for EPG
+    Featured, // Large featured channel
 }
 
 impl ChannelCard {
@@ -77,12 +77,18 @@ impl ChannelCard {
 
     /// Get quality label
     pub fn quality_label(&self) -> String {
-        self.channel.quality.clone().unwrap_or_else(|| "Auto".to_string())
+        self.channel
+            .quality
+            .clone()
+            .unwrap_or_else(|| "Auto".to_string())
     }
 
     /// Get category label
     pub fn category_label(&self) -> String {
-        self.channel.category.clone().unwrap_or_else(|| "General".to_string())
+        self.channel
+            .category
+            .clone()
+            .unwrap_or_else(|| "General".to_string())
     }
 
     /// Check if NSFW

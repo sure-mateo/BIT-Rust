@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::{SubtitleTrack, SubtitleManager};
 use crate::theme::ThemeManager;
+use bit_player::{SubtitleManager, SubtitleTrack};
 
 /// Subtitle track selector component
 pub struct SubtitleSelector {

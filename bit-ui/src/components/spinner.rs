@@ -20,11 +20,11 @@ pub struct Spinner {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SpinnerSize {
-    XSmall,  // 12px
-    Small,   // 16px
-    Medium,  // 24px
-    Large,   // 32px
-    XLarge,  // 48px
+    XSmall, // 12px
+    Small,  // 16px
+    Medium, // 24px
+    Large,  // 32px
+    XLarge, // 48px
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -87,8 +87,14 @@ impl Spinner {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["spinner".to_string()];
-        classes.push(format!("spinner-{}", format!("{:?}", self.size).to_lowercase()));
-        classes.push(format!("spinner-{}", format!("{:?}", self.variant).to_lowercase()));
+        classes.push(format!(
+            "spinner-{}",
+            format!("{:?}", self.size).to_lowercase()
+        ));
+        classes.push(format!(
+            "spinner-{}",
+            format!("{:?}", self.variant).to_lowercase()
+        ));
         classes
     }
 

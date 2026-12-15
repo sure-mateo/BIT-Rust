@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
 use crate::theme::ThemeManager;
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Search screen
 pub struct SearchScreen {
@@ -67,21 +67,27 @@ impl SearchScreen {
         }
 
         // Also search addons
-        let addon_streams = self.addon_manager.get_streams_all("movie", query, None, None).await?;
-        let addon_media: Vec<MediaInfo> = addon_streams.into_iter().map(|s| MediaInfo {
-            id: format!("addon_stream_{}", s.id),
-            type_: crate::MediaType::Movie,
-            title: s.title.unwrap_or_default(),
-            poster: None,
-            backdrop: None,
-            year: None,
-            rating: None,
-            genre: vec![],
-            description: None,
-            tmdb_id: None,
-            addon_id: Some(s.addon_id),
-            stream_url: Some(s.url),
-        }).collect();
+        let addon_streams = self
+            .addon_manager
+            .get_streams_all("movie", query, None, None)
+            .await?;
+        let addon_media: Vec<MediaInfo> = addon_streams
+            .into_iter()
+            .map(|s| MediaInfo {
+                id: format!("addon_stream_{}", s.id),
+                type_: crate::MediaType::Movie,
+                title: s.title.unwrap_or_default(),
+                poster: None,
+                backdrop: None,
+                year: None,
+                rating: None,
+                genre: vec![],
+                description: None,
+                tmdb_id: None,
+                addon_id: Some(s.addon_id),
+                stream_url: Some(s.url),
+            })
+            .collect();
 
         Ok(SearchResult {
             query: query.to_string(),
@@ -97,7 +103,9 @@ impl SearchScreen {
 
     /// Search channels
     pub async fn search_channels(&self, query: &str) -> Result<Vec<Channel>> {
-        self.db.get_channels(None, Some(query), None, None, None, 50, 0).await
+        self.db
+            .get_channels(None, Some(query), None, None, None, 50, 0)
+            .await
     }
 
     /// Get search suggestions

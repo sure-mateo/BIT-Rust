@@ -1,8 +1,8 @@
 //! Player trait and common types
 
-use std::fmt;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
+use std::fmt;
 use uuid::Uuid;
 
 /// Player backend type

@@ -109,8 +109,14 @@ impl Skeleton {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["skeleton".to_string()];
-        classes.push(format!("skeleton-{}", format!("{:?}", self.variant).to_lowercase()));
-        classes.push(format!("skeleton-{}", format!("{:?}", self.animation).to_lowercase()));
+        classes.push(format!(
+            "skeleton-{}",
+            format!("{:?}", self.variant).to_lowercase()
+        ));
+        classes.push(format!(
+            "skeleton-{}",
+            format!("{:?}", self.animation).to_lowercase()
+        ));
         classes
     }
 
@@ -121,7 +127,10 @@ impl Skeleton {
             variant: self.variant,
             width: self.width.clone().or(width),
             height: self.height.clone().or(height),
-            border_radius: self.border_radius.clone().or(Some(self.default_border_radius())),
+            border_radius: self
+                .border_radius
+                .clone()
+                .or(Some(self.default_border_radius())),
             animation: self.animation,
             classes: self.classes(),
             theme: self.theme.current().to_slint(),
@@ -163,17 +172,32 @@ impl SkeletonGroup {
     pub fn media_card(theme: Arc<ThemeManager>) -> Self {
         let mut group = Self::new(theme);
         group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::MediaCard));
-        group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("16px".to_string()));
-        group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("14px".to_string()).with_width("60%".to_string()));
+        group.add_skeleton(
+            Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("16px".to_string()),
+        );
+        group.add_skeleton(
+            Skeleton::new(theme.clone(), SkeletonVariant::Text)
+                .with_height("14px".to_string())
+                .with_width("60%".to_string()),
+        );
         group
     }
 
     /// Preset: Channel row skeleton
     pub fn channel_row(theme: Arc<ThemeManager>) -> Self {
         let mut group = Self::new(theme);
-        group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::Circular).with_size("40px".to_string(), "40px".to_string()));
-        group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("16px".to_string()));
-        group.add_skeleton(Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("12px".to_string()).with_width("80%".to_string()));
+        group.add_skeleton(
+            Skeleton::new(theme.clone(), SkeletonVariant::Circular)
+                .with_size("40px".to_string(), "40px".to_string()),
+        );
+        group.add_skeleton(
+            Skeleton::new(theme.clone(), SkeletonVariant::Text).with_height("16px".to_string()),
+        );
+        group.add_skeleton(
+            Skeleton::new(theme.clone(), SkeletonVariant::Text)
+                .with_height("12px".to_string())
+                .with_width("80%".to_string()),
+        );
         group
     }
 
@@ -208,8 +232,8 @@ mod tests {
     #[test]
     fn test_skeleton() {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
-        let skeleton = Skeleton::new(theme, SkeletonVariant::Card)
-            .with_animation(SkeletonAnimation::Shimmer);
+        let skeleton =
+            Skeleton::new(theme, SkeletonVariant::Card).with_animation(SkeletonAnimation::Shimmer);
 
         assert_eq!(skeleton.variant, SkeletonVariant::Card);
         assert_eq!(skeleton.animation, SkeletonAnimation::Shimmer);

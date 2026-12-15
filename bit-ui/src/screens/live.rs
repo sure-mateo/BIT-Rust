@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
 use crate::theme::ThemeManager;
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Live TV screen
 pub struct LiveScreen {
@@ -49,15 +49,17 @@ impl LiveScreen {
         let limit = 50;
         let offset = (page as i64 - 1) * limit as i64;
 
-        self.db.get_channels(
-            category.as_deref(),
-            search.as_deref(),
-            None, // language
-            None, // country
-            None, // nsfw
-            limit,
-            offset,
-        ).await
+        self.db
+            .get_channels(
+                category.as_deref(),
+                search.as_deref(),
+                None, // language
+                None, // country
+                None, // nsfw
+                limit,
+                offset,
+            )
+            .await
     }
 
     /// Get categories

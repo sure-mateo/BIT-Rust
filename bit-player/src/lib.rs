@@ -10,25 +10,25 @@
 #![warn(missing_docs, missing_debug_implementations)]
 #![allow(clippy::module_name_repetitions)]
 
-pub mod mpv_player;
-pub mod gstreamer_player;
-pub mod player_trait;
-pub mod controls;
-pub mod subtitle;
 pub mod audio_track;
-pub mod quality;
+pub mod controls;
 pub mod events;
+pub mod gstreamer_player;
+pub mod mpv_player;
+pub mod player_trait;
+pub mod quality;
+pub mod subtitle;
 
-pub use player_trait::{Player, PlayerBackend, PlayerEvent, PlayerState, PlaybackStatus};
-pub use mpv_player::MpvPlayer;
-pub use gstreamer_player::GStreamerPlayer;
-pub use controls::PlayerControls;
-pub use subtitle::{SubtitleTrack, SubtitleManager};
 pub use audio_track::{AudioTrack, AudioTrackManager};
-pub use quality::{Quality, QualityManager};
+pub use controls::PlayerControls;
 pub use events::PlayerEventHandler;
+pub use gstreamer_player::GStreamerPlayer;
+pub use mpv_player::MpvPlayer;
+pub use player_trait::{PlaybackStatus, Player, PlayerBackend, PlayerEvent, PlayerState};
+pub use quality::{Quality, QualityManager};
+pub use subtitle::{SubtitleManager, SubtitleTrack};
 
-use bit_core::{Config, Database, CryptoService};
+use bit_core::{Config, CryptoService, Database};
 use std::sync::Arc;
 
 /// Player factory for creating player instances
@@ -61,7 +61,9 @@ impl PlayerFactory {
                 }
                 #[cfg(not(feature = "gstreamer-backend"))]
                 {
-                    anyhow::bail!("GStreamer backend not compiled. Enable 'gstreamer-backend' feature.")
+                    anyhow::bail!(
+                        "GStreamer backend not compiled. Enable 'gstreamer-backend' feature."
+                    )
                 }
             }
             bit_core::config::PlayerBackend::System => {
@@ -113,8 +115,21 @@ impl Default for PlayerConfig {
         Self {
             backend: bit_core::config::PlayerBackend::Mpv,
             hardware_acceleration: true,
-            video_codecs: vec!["hevc".into(), "h265".into(), "av1".into(), "vp9".into(), "h264".into()],
-            audio_codecs: vec!["opus".into(), "flac".into(), "aac".into(), "ac3".into(), "eac3".into(), "mp3".into()],
+            video_codecs: vec![
+                "hevc".into(),
+                "h265".into(),
+                "av1".into(),
+                "vp9".into(),
+                "h264".into(),
+            ],
+            audio_codecs: vec![
+                "opus".into(),
+                "flac".into(),
+                "aac".into(),
+                "ac3".into(),
+                "eac3".into(),
+                "mp3".into(),
+            ],
             default_subtitle_language: "en".into(),
             default_audio_language: "en".into(),
             subtitle_font_size: 22.0,

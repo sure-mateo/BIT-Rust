@@ -35,7 +35,10 @@ impl SignatureVerifier {
 
     /// Verify release signature
     pub async fn verify(&self, release: &crate::github::Release, signature: &str) -> Result<bool> {
-        let public_key = self.public_key.as_ref().ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
+        let public_key = self
+            .public_key
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
 
         // Create data to verify (version + asset names)
         let mut data = Vec::new();
@@ -51,9 +54,14 @@ impl SignatureVerifier {
 
     /// Verify file signature
     pub async fn verify_file(&self, file_path: &Path, signature_b64: &str) -> Result<bool> {
-        let public_key = self.public_key.as_ref().ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
+        let public_key = self
+            .public_key
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
 
-        let file_data = tokio::fs::read(file_path).await.context("Failed to read file")?;
+        let file_data = tokio::fs::read(file_path)
+            .await
+            .context("Failed to read file")?;
         let sig = Signature::from_base64(signature_b64).context("Invalid signature format")?;
 
         Ok(verify(public_key, &file_data, &sig).is_ok())
@@ -61,10 +69,17 @@ impl SignatureVerifier {
 
     /// Verify detached signature file
     pub async fn verify_detached(&self, file_path: &Path, sig_path: &Path) -> Result<bool> {
-        let public_key = self.public_key.as_ref().ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
+        let public_key = self
+            .public_key
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
 
-        let file_data = tokio::fs::read(file_path).await.context("Failed to read file")?;
-        let sig_data = tokio::fs::read(sig_path).await.context("Failed to read signature")?;
+        let file_data = tokio::fs::read(file_path)
+            .await
+            .context("Failed to read file")?;
+        let sig_data = tokio::fs::read(sig_path)
+            .await
+            .context("Failed to read signature")?;
         let sig = Signature::from_bytes(&sig_data).context("Invalid signature format")?;
 
         Ok(verify(public_key, &file_data, &sig).is_ok())
@@ -96,14 +111,22 @@ pub fn sign_data(secret_key_pem: &str, data: &[u8]) -> Result<String> {
 
 /// Sign file
 pub async fn sign_file(secret_key_pem: &str, file_path: &Path) -> Result<String> {
-    let file_data = tokio::fs::read(file_path).await.context("Failed to read file")?;
+    let file_data = tokio::fs::read(file_path)
+        .await
+        .context("Failed to read file")?;
     sign_data(secret_key_pem, &file_data)
 }
 
 /// Sign file and write detached signature
-pub async fn sign_file_detached(secret_key_pem: &str, file_path: &Path, sig_path: &Path) -> Result<()> {
+pub async fn sign_file_detached(
+    secret_key_pem: &str,
+    file_path: &Path,
+    sig_path: &Path,
+) -> Result<()> {
     let signature = sign_file(secret_key_pem, file_path).await?;
-    tokio::fs::write(sig_path, signature.as_bytes()).await.context("Failed to write signature")?;
+    tokio::fs::write(sig_path, signature.as_bytes())
+        .await
+        .context("Failed to write signature")?;
     Ok(())
 }
 
@@ -136,7 +159,10 @@ mod tests {
 impl SignatureVerifier {
     /// Verify raw data and signature (for testing)
     pub fn verify_raw(&self, data: &[u8], signature_b64: &str) -> Result<bool> {
-        let public_key = self.public_key.as_ref().ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
+        let public_key = self
+            .public_key
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("No public key configured"))?;
         let sig = Signature::from_base64(signature_b64).context("Invalid signature format")?;
         Ok(verify(public_key, data, &sig).is_ok())
     }

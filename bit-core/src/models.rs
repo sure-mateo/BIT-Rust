@@ -109,7 +109,9 @@ pub struct Channel {
 impl Channel {
     /// Get display category name
     pub fn category_name(&self) -> String {
-        self.category.clone().unwrap_or_else(|| "General".to_string())
+        self.category
+            .clone()
+            .unwrap_or_else(|| "General".to_string())
     }
 
     /// Check if channel is likely working (has stream URL)
@@ -243,21 +245,24 @@ pub struct AddonMeta {
 impl AddonMeta {
     /// Parse genres JSON
     pub fn genres(&self) -> Vec<String> {
-        self.genres.as_ref()
+        self.genres
+            .as_ref()
             .and_then(|g| serde_json::from_str(g).ok())
             .unwrap_or_default()
     }
 
     /// Parse cast JSON
     pub fn cast(&self) -> Vec<String> {
-        self.cast.as_ref()
+        self.cast
+            .as_ref()
             .and_then(|c| serde_json::from_str(c).ok())
             .unwrap_or_default()
     }
 
     /// Parse videos JSON (seasons/episodes)
     pub fn videos(&self) -> Vec<AddonVideo> {
-        self.videos_json.as_ref()
+        self.videos_json
+            .as_ref()
             .and_then(|v| serde_json::from_str(v).ok())
             .unwrap_or_default()
     }
@@ -300,14 +305,16 @@ pub struct AddonStream {
 impl AddonStream {
     /// Parse subtitles
     pub fn subtitles(&self) -> Vec<AddonSubtitle> {
-        self.subtitles_json.as_ref()
+        self.subtitles_json
+            .as_ref()
             .and_then(|s| serde_json::from_str(s).ok())
             .unwrap_or_default()
     }
 
     /// Parse behavior hints
     pub fn behavior_hints(&self) -> Option<StremioBehaviorHints> {
-        self.behavior_hints_json.as_ref()
+        self.behavior_hints_json
+            .as_ref()
             .and_then(|b| serde_json::from_str(b).ok())
     }
 }
@@ -629,7 +636,7 @@ pub struct DiscordButton {
 /// Player state
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlayerState {
-    pub media_type: String,      // "live", "movie", "series"
+    pub media_type: String, // "live", "movie", "series"
     pub title: String,
     pub stream_url: String,
     pub current_time: f64,
@@ -764,7 +771,11 @@ impl MediaItem {
             title: movie.title.clone(),
             poster: movie.poster_path.clone(),
             backdrop: movie.backdrop_path.clone(),
-            year: movie.release_date.as_ref().and_then(|d| d.split('-').next()).and_then(|y| y.parse().ok()),
+            year: movie
+                .release_date
+                .as_ref()
+                .and_then(|d| d.split('-').next())
+                .and_then(|y| y.parse().ok()),
             rating: Some(movie.vote_average),
             genre: movie.genres.iter().map(|g| g.name.clone()).collect(),
             description: Some(movie.overview.clone()),
@@ -781,7 +792,11 @@ impl MediaItem {
             title: series.name.clone(),
             poster: series.poster_path.clone(),
             backdrop: series.backdrop_path.clone(),
-            year: series.first_air_date.as_ref().and_then(|d| d.split('-').next()).and_then(|y| y.parse().ok()),
+            year: series
+                .first_air_date
+                .as_ref()
+                .and_then(|d| d.split('-').next())
+                .and_then(|y| y.parse().ok()),
             rating: Some(series.vote_average),
             genre: series.genres.iter().map(|g| g.name.clone()).collect(),
             description: Some(series.overview.clone()),
@@ -864,20 +879,90 @@ pub struct SettingsOption {
 /// Default categories
 pub fn default_categories() -> Vec<ChannelCategory> {
     vec![
-        ChannelCategory { slug: "all".to_string(), name: "All".to_string(), icon: "grid".to_string(), count: 0 },
-        ChannelCategory { slug: "sports".to_string(), name: "Sports".to_string(), icon: "futbol".to_string(), count: 0 },
-        ChannelCategory { slug: "news".to_string(), name: "News".to_string(), icon: "newspaper".to_string(), count: 0 },
-        ChannelCategory { slug: "movies".to_string(), name: "Movies".to_string(), icon: "film".to_string(), count: 0 },
-        ChannelCategory { slug: "series".to_string(), name: "Series".to_string(), icon: "tv".to_string(), count: 0 },
-        ChannelCategory { slug: "kids".to_string(), name: "Kids".to_string(), icon: "child".to_string(), count: 0 },
-        ChannelCategory { slug: "documentary".to_string(), name: "Documentary".to_string(), icon: "globe".to_string(), count: 0 },
-        ChannelCategory { slug: "religious".to_string(), name: "Religious".to_string(), icon: "mosque".to_string(), count: 0 },
-        ChannelCategory { slug: "educational".to_string(), name: "Educational".to_string(), icon: "graduation-cap".to_string(), count: 0 },
-        ChannelCategory { slug: "entertainment".to_string(), name: "Entertainment".to_string(), icon: "sparkles".to_string(), count: 0 },
-        ChannelCategory { slug: "general".to_string(), name: "General".to_string(), icon: "tv".to_string(), count: 0 },
-        ChannelCategory { slug: "music".to_string(), name: "Music".to_string(), icon: "music".to_string(), count: 0 },
-        ChannelCategory { slug: "science".to_string(), name: "Science".to_string(), icon: "atom".to_string(), count: 0 },
-        ChannelCategory { slug: "shopping".to_string(), name: "Shopping".to_string(), icon: "shopping-bag".to_string(), count: 0 },
+        ChannelCategory {
+            slug: "all".to_string(),
+            name: "All".to_string(),
+            icon: "grid".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "sports".to_string(),
+            name: "Sports".to_string(),
+            icon: "futbol".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "news".to_string(),
+            name: "News".to_string(),
+            icon: "newspaper".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "movies".to_string(),
+            name: "Movies".to_string(),
+            icon: "film".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "series".to_string(),
+            name: "Series".to_string(),
+            icon: "tv".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "kids".to_string(),
+            name: "Kids".to_string(),
+            icon: "child".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "documentary".to_string(),
+            name: "Documentary".to_string(),
+            icon: "globe".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "religious".to_string(),
+            name: "Religious".to_string(),
+            icon: "mosque".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "educational".to_string(),
+            name: "Educational".to_string(),
+            icon: "graduation-cap".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "entertainment".to_string(),
+            name: "Entertainment".to_string(),
+            icon: "sparkles".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "general".to_string(),
+            name: "General".to_string(),
+            icon: "tv".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "music".to_string(),
+            name: "Music".to_string(),
+            icon: "music".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "science".to_string(),
+            name: "Science".to_string(),
+            icon: "atom".to_string(),
+            count: 0,
+        },
+        ChannelCategory {
+            slug: "shopping".to_string(),
+            name: "Shopping".to_string(),
+            icon: "shopping-bag".to_string(),
+            count: 0,
+        },
     ]
 }
 

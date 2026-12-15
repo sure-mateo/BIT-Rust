@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::theme::ThemeManager;
 use crate::components::subtitle_selector::SubtitleSelector;
+use crate::theme::ThemeManager;
 
 /// Subtitle track selection menu
 pub struct SubtitleMenu {
@@ -69,7 +69,7 @@ mod tests {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let selector = crate::components::subtitle_selector::SubtitleSelector::new(
             theme.clone(),
-            Arc::new(bit_player::SubtitleManager::new())
+            Arc::new(bit_player::SubtitleManager::new()),
         );
         let menu = SubtitleMenu::new(theme, selector);
         assert_eq!(menu.anchor, MenuAnchor::BottomRight);

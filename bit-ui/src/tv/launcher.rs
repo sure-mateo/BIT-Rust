@@ -68,7 +68,8 @@ impl TvLauncher {
 
     /// Get programs for channel
     pub fn get_programs(&self, channel_id: &str) -> Vec<LauncherProgram> {
-        self.programs.iter()
+        self.programs
+            .iter()
             .filter(|p| p.channel_id == channel_id)
             .cloned()
             .collect()

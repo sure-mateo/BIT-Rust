@@ -7,18 +7,18 @@
 
 #[cfg(target_os = "android")]
 pub mod android;
-pub mod leanback;
 pub mod input;
+pub mod leanback;
 pub mod playback;
 pub mod recommendations;
 
 #[cfg(target_os = "android")]
-pub use android::{AndroidTvService, TvInputService, MediaSessionCompat};
+pub use android::{AndroidTvService, MediaSessionCompat, TvInputService};
 
-pub use leanback::{LeanbackAdapter, LeanbackRow, LeanbackItem};
-pub use input::{TvInputHandler, RemoteButton};
-pub use playback::{TvPlaybackController, PlaybackState};
-pub use recommendations::{RecommendationProvider, Recommendation};
+pub use input::{RemoteButton, TvInputHandler};
+pub use leanback::{LeanbackAdapter, LeanbackItem, LeanbackRow};
+pub use playback::{PlaybackState, TvPlaybackController};
+pub use recommendations::{Recommendation, RecommendationProvider};
 
 use bit_core::Config;
 use bit_ui::tv::TvInterface;
@@ -30,7 +30,9 @@ pub struct TvFactory;
 impl TvFactory {
     /// Create TV interface
     pub fn create_tv_interface(config: &Config) -> Arc<TvInterface> {
-        let theme = Arc::new(bit_ui::theme::ThemeManager::new(bit_ui::theme::Theme::dark()));
+        let theme = Arc::new(bit_ui::theme::ThemeManager::new(
+            bit_ui::theme::Theme::dark(),
+        ));
         Arc::new(TvInterface::new(theme))
     }
 

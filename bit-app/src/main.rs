@@ -5,21 +5,25 @@ use std::time::Duration;
 
 use anyhow::Result;
 use clap::Parser;
-use figment::providers::{Env, Format, Toml};
 use figment::Figment;
+use figment::providers::{Env, Format, Toml};
 use tokio::sync::RwLock;
 use tracing::{error, info, warn};
-use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
+use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
-use bit_core::{Config, Database, CryptoService};
-use bit_player::{PlayerFactory, PlayerControls};
-use bit_ui::{BitApp, UiFactory};
-use bit_updater::{UpdaterFactory, BitUpdater};
+use bit_core::{Config, CryptoService, Database};
+use bit_player::{PlayerControls, PlayerFactory};
 use bit_tv::TvFactory;
+use bit_ui::{BitApp, UiFactory};
+use bit_updater::{BitUpdater, UpdaterFactory};
 
 /// Command line arguments
 #[derive(Parser, Debug)]
-#[command(name = "bit-live", version, about = "BIT Live - Stremio-like media application")]
+#[command(
+    name = "bit-live",
+    version,
+    about = "BIT Live - Stremio-like media application"
+)]
 struct Args {
     /// Configuration file path
     #[arg(short, long)]
@@ -104,9 +108,7 @@ async fn main() -> Result<()> {
     }
 
     // Initialize player
-    let player = Arc::new(
-        PlayerFactory::create(&config, db.clone(), crypto.clone()).await?
-    );
+    let player = Arc::new(PlayerFactory::create(&config, db.clone(), crypto.clone()).await?);
     info!("Player initialized: {:?}", config.player.backend);
 
     // Initialize UI or TV interface
@@ -150,17 +152,22 @@ async fn main() -> Result<()> {
 /// Initialize logging
 fn init_logging(debug: bool) {
     let filter = if debug {
-        EnvFilter::new("debug,bit_core=debug,bit_player=debug,bit_ui=debug,bit_updater=debug,bit_tv=debug")
+        EnvFilter::new(
+            "debug,bit_core=debug,bit_player=debug,bit_ui=debug,bit_updater=debug,bit_tv=debug",
+        )
     } else {
-        EnvFilter::new("info,bit_core=info,bit_player=info,bit_ui=info,bit_updater=info,bit_tv=info")
+        EnvFilter::new(
+            "info,bit_core=info,bit_player=info,bit_ui=info,bit_updater=info,bit_tv=info",
+        )
     };
 
     tracing_subscriber::registry()
-        .with(fmt::layer()
-            .with_target(true)
-            .with_thread_ids(true)
-            .with_file(true)
-            .with_line_number(true)
+        .with(
+            fmt::layer()
+                .with_target(true)
+                .with_thread_ids(true)
+                .with_file(true)
+                .with_line_number(true),
         )
         .with(filter)
         .init();
@@ -206,13 +213,24 @@ async fn check_for_updates(state: &mut AppState) -> Result<()> {
     if let Some(updater) = &mut state.updater {
         match updater.check_updates().await {
             Ok(Some(release)) => {
-                info!("Update available: {} -> {}", updater.current_version(), release.version);
-                println!("Update available: {} -> {}", updater.current_version(), release.version);
+                info!(
+                    "Update available: {} -> {}",
+                    updater.current_version(),
+                    release.version
+                );
+                println!(
+                    "Update available: {} -> {}",
+                    updater.current_version(),
+                    release.version
+                );
                 println!("Release notes: {}", release.body.unwrap_or_default());
             }
             Ok(None) => {
                 info!("No updates available");
-                println!("You are on the latest version ({})", updater.current_version());
+                println!(
+                    "You are on the latest version ({})",
+                    updater.current_version()
+                );
             }
             Err(e) => {
                 error!("Failed to check for updates: {}", e);
@@ -234,7 +252,9 @@ async fn start_background_tasks(state: &AppState) {
     if config.updater.enabled {
         let updater_config = config.updater.clone();
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(Duration::from_secs(updater_config.check_interval_hours as u64 * 3600));
+            let mut interval = tokio::time::interval(Duration::from_secs(
+                updater_config.check_interval_hours as u64 * 3600,
+            ));
             loop {
                 interval.tick().await;
                 info!("Running scheduled update check...");
@@ -280,7 +300,8 @@ async fn run_desktop_interface(state: &AppState) -> Result<()> {
         state.db.clone(),
         state.crypto.clone(),
         state.player.clone(),
-    ).await?;
+    )
+    .await?;
 
     app.run().await?;
 

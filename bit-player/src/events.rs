@@ -207,7 +207,9 @@ impl DiscordEventHandler {
 impl EventHandler for DiscordEventHandler {
     async fn handle(&self, event: PlayerEvent) {
         match event {
-            PlayerEvent::Started { .. } | PlayerEvent::Resumed { .. } | PlayerEvent::Paused { .. } => {
+            PlayerEvent::Started { .. }
+            | PlayerEvent::Resumed { .. }
+            | PlayerEvent::Paused { .. } => {
                 // Update Discord presence
                 if let Some(state) = self.get_player_state().await {
                     let _ = self.discord.update_presence(state).await;
@@ -234,7 +236,11 @@ mod tests {
         let handler = PlayerEventHandler::new();
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
 
-        handler.emit(PlayerEvent::Started { media_id: "test".to_string() }).await;
+        handler
+            .emit(PlayerEvent::Started {
+                media_id: "test".to_string(),
+            })
+            .await;
 
         // Event should be sent to channel
         assert!(rx.try_recv().is_ok());

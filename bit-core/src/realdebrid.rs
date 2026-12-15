@@ -111,10 +111,16 @@ impl RealDebridClient {
 
     /// Get user info
     pub async fn get_user(&self) -> Result<RealDebridUser> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/user", self.config.base_url);
         let response = self.authenticated_request(&url).await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     // ========================================================================
@@ -123,65 +129,114 @@ impl RealDebridClient {
 
     /// Get active torrents
     pub async fn get_torrents(&self, limit: Option<u32>) -> Result<Vec<RealDebridTorrent>> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let mut url = format!("{}/torrents", self.config.base_url);
         if let Some(l) = limit {
             url.push_str(&format!("?limit={}", l));
         }
         let response = self.authenticated_request(&url).await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     /// Add magnet link
     pub async fn add_magnet(&self, magnet: &str) -> Result<RealDebridTorrent> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/torrents/addMagnet", self.config.base_url);
-        let response = self.authenticated_request(&url).await?
+        let response = self
+            .authenticated_request(&url)
+            .await?
             .form(&[("magnet", magnet)])
             .send()
             .await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     /// Add torrent file
     pub async fn add_torrent(&self, torrent_bytes: &[u8]) -> Result<RealDebridTorrent> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/torrents/addTorrent", self.config.base_url);
-        let response = self.authenticated_request(&url).await?
-            .multipart(reqwest::multipart::Form::new()
-                .part("torrent", reqwest::multipart::Part::bytes(torrent_bytes.to_vec())
-                    .file_name("torrent.torrent")
-                    .mime_str("application/x-bittorrent")?))
+        let response = self
+            .authenticated_request(&url)
+            .await?
+            .multipart(
+                reqwest::multipart::Form::new().part(
+                    "torrent",
+                    reqwest::multipart::Part::bytes(torrent_bytes.to_vec())
+                        .file_name("torrent.torrent")
+                        .mime_str("application/x-bittorrent")?,
+                ),
+            )
             .send()
             .await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     /// Select files in torrent
     pub async fn select_files(&self, torrent_id: &str, files: &[i64]) -> Result<()> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
-        let url = format!("{}/torrents/selectFiles/{}", self.config.base_url, torrent_id);
-        let files_str = files.iter().map(|f| f.to_string()).collect::<Vec<_>>().join(",");
-        let response = self.authenticated_request(&url).await?
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let url = format!(
+            "{}/torrents/selectFiles/{}",
+            self.config.base_url, torrent_id
+        );
+        let files_str = files
+            .iter()
+            .map(|f| f.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        let response = self
+            .authenticated_request(&url)
+            .await?
             .form(&[("files", files_str)])
             .send()
             .await?;
         if !response.status().is_success() {
-            return Err(Error::RealDebrid(format!("Failed to select files: {}", response.status())));
+            return Err(Error::RealDebrid(format!(
+                "Failed to select files: {}",
+                response.status()
+            )));
         }
         Ok(())
     }
 
     /// Delete torrent
     pub async fn delete_torrent(&self, torrent_id: &str) -> Result<()> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/torrents/delete/{}", self.config.base_url, torrent_id);
-        let response = self.authenticated_request(&url).await?
+        let response = self
+            .authenticated_request(&url)
+            .await?
             .method(reqwest::Method::DELETE)
             .send()
             .await?;
         if !response.status().is_success() {
-            return Err(Error::RealDebrid(format!("Failed to delete torrent: {}", response.status())));
+            return Err(Error::RealDebrid(format!(
+                "Failed to delete torrent: {}",
+                response.status()
+            )));
         }
         Ok(())
     }
@@ -190,7 +245,10 @@ impl RealDebridClient {
     pub async fn get_hosts(&self) -> Result<Vec<RealDebridHost>> {
         let url = format!("{}/hosts", self.config.base_url);
         let response = self.http.execute_with_retry(self.http.get(&url)).await?;
-        let data: RealDebridHosts = response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))?;
+        let data: RealDebridHosts = response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))?;
         Ok(data.hosts)
     }
 
@@ -200,7 +258,10 @@ impl RealDebridClient {
 
     /// Unrestrict link (get direct download/stream URL)
     pub async fn unrestrict(&self, link: &str) -> Result<RealDebridUnrestrict> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/unrestrict/link", self.config.base_url);
 
         // Check cache first
@@ -211,21 +272,30 @@ impl RealDebridClient {
             }
         }
 
-        let response = self.authenticated_request(&url).await?
+        let response = self
+            .authenticated_request(&url)
+            .await?
             .form(&[("link", link)])
             .send()
             .await?;
 
-        let unrestrict: RealDebridUnrestrict = response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))?;
+        let unrestrict: RealDebridUnrestrict = response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))?;
 
         // Cache result
-        self.cached.cache.insert(cache_key, crate::networking::CachedResponse {
-            data: serde_json::to_vec(&unrestrict).unwrap_or_default(),
-            content_type: "application/json".to_string(),
-            etag: None,
-            last_modified: None,
-            expires_at: std::time::Instant::now() + Duration::from_secs(self.config.unrestrict_cache_ttl_secs),
-        });
+        self.cached.cache.insert(
+            cache_key,
+            crate::networking::CachedResponse {
+                data: serde_json::to_vec(&unrestrict).unwrap_or_default(),
+                content_type: "application/json".to_string(),
+                etag: None,
+                last_modified: None,
+                expires_at: std::time::Instant::now()
+                    + Duration::from_secs(self.config.unrestrict_cache_ttl_secs),
+            },
+        );
 
         Ok(unrestrict)
     }
@@ -238,15 +308,23 @@ impl RealDebridClient {
                 return self.unrestrict(&file.path).await.map(|u| u.download);
             }
         }
-        Err(Error::RealDebrid("File not selected or not found".to_string()))
+        Err(Error::RealDebrid(
+            "File not selected or not found".to_string(),
+        ))
     }
 
     /// Get torrent info
     pub async fn get_torrent_info(&self, torrent_id: &str) -> Result<RealDebridTorrent> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/torrents/info/{}", self.config.base_url, torrent_id);
         let response = self.authenticated_request(&url).await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     // ========================================================================
@@ -255,25 +333,39 @@ impl RealDebridClient {
 
     /// Get download history
     pub async fn get_downloads(&self, limit: Option<u32>) -> Result<Vec<RealDebridDownload>> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let mut url = format!("{}/downloads", self.config.base_url);
         if let Some(l) = limit {
             url.push_str(&format!("?limit={}", l));
         }
         let response = self.authenticated_request(&url).await?;
-        response.json().await.map_err(|e| Error::RealDebrid(e.to_string()))
+        response
+            .json()
+            .await
+            .map_err(|e| Error::RealDebrid(e.to_string()))
     }
 
     /// Delete download history entry
     pub async fn delete_download(&self, download_id: &str) -> Result<()> {
-        let token = self.get_token().await.ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
+        let token = self
+            .get_token()
+            .await
+            .ok_or(Error::RealDebrid("Not authenticated".to_string()))?;
         let url = format!("{}/downloads/delete/{}", self.config.base_url, download_id);
-        let response = self.authenticated_request(&url).await?
+        let response = self
+            .authenticated_request(&url)
+            .await?
             .method(reqwest::Method::DELETE)
             .send()
             .await?;
         if !response.status().is_success() {
-            return Err(Error::RealDebrid(format!("Failed to delete download: {}", response.status())));
+            return Err(Error::RealDebrid(format!(
+                "Failed to delete download: {}",
+                response.status()
+            )));
         }
         Ok(())
     }
@@ -284,11 +376,17 @@ impl RealDebridClient {
 
     /// Make authenticated request
     async fn authenticated_request(&self, url: &str) -> Result<RequestBuilder> {
-        let token = self.token.read().await.clone()
+        let token = self
+            .token
+            .read()
+            .await
+            .clone()
             .ok_or_else(|| Error::RealDebrid("Not authenticated".to_string()))?;
 
         self.rate_limiter.acquire().await;
-        Ok(self.http.post(url)
+        Ok(self
+            .http
+            .post(url)
             .bearer_auth(token)
             .header("User-Agent", &self.http.config.user_agent))
     }
@@ -296,7 +394,9 @@ impl RealDebridClient {
     /// Validate token by making a test request
     async fn validate_token(&self, token: &str) -> Result<()> {
         let url = format!("{}/user", self.config.base_url);
-        let response = self.http.post(url)
+        let response = self
+            .http
+            .post(url)
             .bearer_auth(token)
             .header("User-Agent", &self.http.config.user_agent)
             .send()
@@ -318,8 +418,13 @@ impl RealDebridClient {
     }
 
     /// Find best quality file in torrent
-    pub fn find_best_file(torrent: &RealDebridTorrent, quality_pref: &[String]) -> Option<&RealDebridFile> {
-        let video_files: Vec<_> = torrent.files.iter()
+    pub fn find_best_file(
+        torrent: &RealDebridTorrent,
+        quality_pref: &[String],
+    ) -> Option<&RealDebridFile> {
+        let video_files: Vec<_> = torrent
+            .files
+            .iter()
             .filter(|f| f.selected == 1)
             .filter(|f| is_video_file(&f.path))
             .collect();
@@ -330,7 +435,10 @@ impl RealDebridClient {
 
         // Sort by quality preference
         for pref in quality_pref {
-            if let Some(file) = video_files.iter().find(|f| f.path.to_lowercase().contains(&pref.to_lowercase())) {
+            if let Some(file) = video_files
+                .iter()
+                .find(|f| f.path.to_lowercase().contains(&pref.to_lowercase()))
+            {
                 return Some(file);
             }
         }
@@ -343,7 +451,21 @@ impl RealDebridClient {
 /// Check if file is video
 fn is_video_file(path: &str) -> bool {
     let ext = path.split('.').last().unwrap_or("").to_lowercase();
-    matches!(ext.as_str(), "mkv" | "mp4" | "avi" | "mov" | "wmv" | "flv" | "webm" | "m4v" | "ts" | "m3u8" | "mpg" | "mpeg")
+    matches!(
+        ext.as_str(),
+        "mkv"
+            | "mp4"
+            | "avi"
+            | "mov"
+            | "wmv"
+            | "flv"
+            | "webm"
+            | "m4v"
+            | "ts"
+            | "m3u8"
+            | "mpg"
+            | "mpeg"
+    )
 }
 
 /// Real-Debrid hosts response

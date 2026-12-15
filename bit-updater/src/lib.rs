@@ -5,17 +5,17 @@
 #![warn(missing_docs, missing_debug_implementations)]
 #![allow(clippy::module_name_repetitions)]
 
-pub mod github;
-pub mod verification;
 pub mod downloader;
+pub mod github;
 pub mod installer;
 pub mod notifier;
+pub mod verification;
 
-pub use github::{GitHubReleases, Release, Asset};
+pub use downloader::{DownloadProgress, Downloader};
+pub use github::{Asset, GitHubReleases, Release};
+pub use installer::{InstallOptions, Installer};
+pub use notifier::{UpdateInfo, UpdateNotifier};
 pub use verification::{SignatureVerifier, VerificationError};
-pub use downloader::{Downloader, DownloadProgress};
-pub use installer::{Installer, InstallOptions};
-pub use notifier::{UpdateNotifier, UpdateInfo};
 
 use bit_core::{Config, UpdaterConfig};
 use std::sync::Arc;
@@ -68,7 +68,10 @@ impl BitUpdater {
             return Ok(None);
         }
 
-        let releases = self.github.get_releases(self.config.allow_prereleases).await?;
+        let releases = self
+            .github
+            .get_releases(self.config.allow_prereleases)
+            .await?;
         let channel = match self.config.channel {
             bit_core::config::UpdateChannel::Stable => "stable",
             bit_core::config::UpdateChannel::Beta => "beta",
@@ -78,20 +81,29 @@ impl BitUpdater {
 
         for release in releases {
             // Skip drafts
-            if release.draft { continue; }
+            if release.draft {
+                continue;
+            }
 
             // Check channel match
             let release_channel = self.detect_channel(&release);
-            if release_channel != channel { continue; }
+            if release_channel != channel {
+                continue;
+            }
 
             // Skip if not newer
-            if release.version <= self.current_version { continue; }
+            if release.version <= self.current_version {
+                continue;
+            }
 
             // Verify signature if enabled
             if self.config.verify_signatures {
                 if let Some(signature) = &release.signature {
                     if !self.verifier.verify(&release, signature).await? {
-                        tracing::warn!("Signature verification failed for release {}", release.version);
+                        tracing::warn!(
+                            "Signature verification failed for release {}",
+                            release.version
+                        );
                         continue;
                     }
                 } else {
@@ -150,7 +162,9 @@ impl BitUpdater {
         };
         self.installer.install(&asset.path, options).await?;
 
-        self.notifier.on_install_complete(release.version.clone()).await;
+        self.notifier
+            .on_install_complete(release.version.clone())
+            .await;
 
         Ok(())
     }
@@ -159,7 +173,9 @@ impl BitUpdater {
     fn select_asset(&self, release: &Release) -> anyhow::Result<&Asset> {
         let target = self.platform_target()?;
 
-        release.assets.iter()
+        release
+            .assets
+            .iter()
             .find(|a| a.name.contains(&target))
             .ok_or_else(|| anyhow::anyhow!("No asset found for platform: {}", target))
     }

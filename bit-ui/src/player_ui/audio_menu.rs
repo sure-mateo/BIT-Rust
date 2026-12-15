@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::theme::ThemeManager;
 use crate::components::audio_selector::AudioSelector;
+use crate::theme::ThemeManager;
 
 /// Audio track selection menu
 pub struct AudioMenu {
@@ -69,7 +69,7 @@ mod tests {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let selector = crate::components::audio_selector::AudioSelector::new(
             theme.clone(),
-            Arc::new(bit_player::AudioTrackManager::new())
+            Arc::new(bit_player::AudioTrackManager::new()),
         );
         let menu = AudioMenu::new(theme, selector);
         assert_eq!(menu.anchor, MenuAnchor::BottomRight);

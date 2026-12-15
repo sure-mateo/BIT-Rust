@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::theme::ThemeManager;
 use crate::screens::settings::{SettingsItem, SettingsItemType};
+use crate::theme::ThemeManager;
 
 /// Settings item widget
 pub struct SettingsItemWidget {
@@ -84,6 +84,9 @@ mod tests {
             requires_restart: false,
         };
         let widget = SettingsItemWidget::new(theme, item);
-        assert_eq!(widget.item_type(), crate::screens::settings::SettingsItemType::Bool);
+        assert_eq!(
+            widget.item_type(),
+            crate::screens::settings::SettingsItemType::Bool
+        );
     }
 }

@@ -1,8 +1,8 @@
 //! Subtitle Management
 
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::path::Path;
+use std::sync::Arc;
 
 use anyhow::Result;
 use parking_lot::RwLock;
@@ -138,7 +138,10 @@ impl SubtitleManager {
 
     /// Get selected track object
     pub fn selected_track_obj(&self) -> Option<SubtitleTrack> {
-        self.selected_track.read().as_ref().and_then(|id| self.tracks.read().get(id).cloned())
+        self.selected_track
+            .read()
+            .as_ref()
+            .and_then(|id| self.tracks.read().get(id).cloned())
     }
 
     /// Set visibility
@@ -165,7 +168,12 @@ impl SubtitleManager {
     }
 
     /// Add external subtitle
-    pub async fn add_external(&self, url: &str, language: &str, name: &str) -> Result<SubtitleTrack> {
+    pub async fn add_external(
+        &self,
+        url: &str,
+        language: &str,
+        name: &str,
+    ) -> Result<SubtitleTrack> {
         let format = Self::detect_format(url);
         let ext = ExternalSubtitle {
             id: format!("ext_{}", Uuid::now_v7()),
@@ -223,7 +231,11 @@ impl SubtitleManager {
     }
 
     /// Parse subtitle content to cues
-    pub fn parse_subtitle(&self, content: &str, format: SubtitleFormat) -> Result<Vec<SubtitleCue>> {
+    pub fn parse_subtitle(
+        &self,
+        content: &str,
+        format: SubtitleFormat,
+    ) -> Result<Vec<SubtitleCue>> {
         match format {
             SubtitleFormat::Srt => Self::parse_srt(content),
             SubtitleFormat::Vtt => Self::parse_vtt(content),
@@ -410,7 +422,9 @@ impl SubtitleManager {
             if let Some(ext) = self.external_subtitles.read().get(track_id) {
                 if let Some(content) = &ext.content {
                     if let Ok(cues) = self.parse_subtitle(content, format) {
-                        return cues.into_iter().find(|c| c.start <= position && c.end >= position);
+                        return cues
+                            .into_iter()
+                            .find(|c| c.start <= position && c.end >= position);
                     }
                 }
             }
@@ -440,9 +454,18 @@ mod tests {
 
     #[test]
     fn test_parse_srt_time() {
-        assert_eq!(SubtitleManager::parse_srt_time("00:00:01,500").unwrap(), 1.5);
-        assert_eq!(SubtitleManager::parse_srt_time("00:01:30,000").unwrap(), 90.0);
-        assert_eq!(SubtitleManager::parse_srt_time("01:00:00,000").unwrap(), 3600.0);
+        assert_eq!(
+            SubtitleManager::parse_srt_time("00:00:01,500").unwrap(),
+            1.5
+        );
+        assert_eq!(
+            SubtitleManager::parse_srt_time("00:01:30,000").unwrap(),
+            90.0
+        );
+        assert_eq!(
+            SubtitleManager::parse_srt_time("01:00:00,000").unwrap(),
+            3600.0
+        );
     }
 
     #[test]
@@ -457,8 +480,17 @@ mod tests {
 
     #[test]
     fn test_detect_format() {
-        assert_eq!(SubtitleManager::detect_format("sub.srt"), SubtitleFormat::Srt);
-        assert_eq!(SubtitleManager::detect_format("sub.vtt"), SubtitleFormat::Vtt);
-        assert_eq!(SubtitleManager::detect_format("sub.ass"), SubtitleFormat::Ass);
+        assert_eq!(
+            SubtitleManager::detect_format("sub.srt"),
+            SubtitleFormat::Srt
+        );
+        assert_eq!(
+            SubtitleManager::detect_format("sub.vtt"),
+            SubtitleFormat::Vtt
+        );
+        assert_eq!(
+            SubtitleManager::detect_format("sub.ass"),
+            SubtitleFormat::Ass
+        );
     }
 }

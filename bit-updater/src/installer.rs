@@ -48,7 +48,10 @@ impl Installer {
 
     /// Windows installation (MSIX/EXE)
     async fn install_windows(&self, update_path: &Path, options: InstallOptions) -> Result<()> {
-        let ext = update_path.extension().and_then(|s| s.to_str()).unwrap_or("");
+        let ext = update_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
 
         match ext {
             "msix" | "appx" => {
@@ -63,7 +66,10 @@ impl Installer {
                 // Portable zip
                 self.install_zip(update_path, options).await
             }
-            _ => Err(anyhow::anyhow!("Unsupported Windows package format: {}", ext)),
+            _ => Err(anyhow::anyhow!(
+                "Unsupported Windows package format: {}",
+                ext
+            )),
         }
     }
 
@@ -71,7 +77,10 @@ impl Installer {
     async fn install_msix(&self, path: &Path) -> Result<()> {
         // Use PowerShell to install MSIX
         let output = Command::new("powershell")
-            .args(["-Command", &format!("Add-AppxPackage -Path '{}'", path.display())])
+            .args([
+                "-Command",
+                &format!("Add-AppxPackage -Path '{}'", path.display()),
+            ])
             .output()
             .await?;
 
@@ -122,7 +131,10 @@ impl Installer {
 
     /// macOS installation (DMG/App)
     async fn install_macos(&self, update_path: &Path, options: InstallOptions) -> Result<()> {
-        let ext = update_path.extension().and_then(|s| s.to_str()).unwrap_or("");
+        let ext = update_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
 
         match ext {
             "dmg" => self.install_dmg(update_path).await,
@@ -211,7 +223,8 @@ impl Installer {
             self.backup_current(&install_dir).await?;
         }
 
-        self.extract_zip(path, &install_dir.parent().unwrap()).await?;
+        self.extract_zip(path, &install_dir.parent().unwrap())
+            .await?;
 
         info!("macOS ZIP installed successfully");
         Ok(())
@@ -219,7 +232,10 @@ impl Installer {
 
     /// Linux installation (AppImage/deb/rpm/tar.gz)
     async fn install_linux(&self, update_path: &Path, options: InstallOptions) -> Result<()> {
-        let ext = update_path.extension().and_then(|s| s.to_str()).unwrap_or("");
+        let ext = update_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
 
         match ext {
             "appimage" => self.install_appimage(update_path, options).await,
@@ -325,10 +341,16 @@ impl Installer {
 
     /// Android installation (APK)
     async fn install_android(&self, update_path: &Path, options: InstallOptions) -> Result<()> {
-        let ext = update_path.extension().and_then(|s| s.to_str()).unwrap_or("");
+        let ext = update_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("");
 
         if ext != "apk" {
-            return Err(anyhow::anyhow!("Unsupported Android package format: {}", ext));
+            return Err(anyhow::anyhow!(
+                "Unsupported Android package format: {}",
+                ext
+            ));
         }
 
         // Use adb or package manager to install

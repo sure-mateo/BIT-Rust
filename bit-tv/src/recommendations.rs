@@ -47,7 +47,11 @@ impl RecommendationProvider {
     }
 
     /// Build recommendations from media data
-    pub fn build_recommendations(&mut self, media: Vec<MediaInfo>, rec_type: RecommendationType) -> Result<()> {
+    pub fn build_recommendations(
+        &mut self,
+        media: Vec<MediaInfo>,
+        rec_type: RecommendationType,
+    ) -> Result<()> {
         for (i, item) in media.into_iter().enumerate() {
             let priority = 1000 - (i as i32 * 10);
 
@@ -70,13 +74,17 @@ impl RecommendationProvider {
         }
 
         // Sort by priority
-        self.recommendations.sort_by(|a, b| b.priority.cmp(&a.priority));
+        self.recommendations
+            .sort_by(|a, b| b.priority.cmp(&a.priority));
 
         Ok(())
     }
 
     /// Add continue watching recommendations
-    pub fn add_continue_watching(&mut self, progress: Vec<bit_core::models::WatchProgress>) -> Result<()> {
+    pub fn add_continue_watching(
+        &mut self,
+        progress: Vec<bit_core::models::WatchProgress>,
+    ) -> Result<()> {
         for (i, p) in progress.into_iter().enumerate() {
             let percentage = if p.duration > 0.0 {
                 ((p.current_time / p.duration) * 100.0) as i32
@@ -107,7 +115,8 @@ impl RecommendationProvider {
 
     /// Get recommendations by type
     pub fn get_by_type(&self, rec_type: RecommendationType) -> Vec<&Recommendation> {
-        self.recommendations.iter()
+        self.recommendations
+            .iter()
             .filter(|r| r.content_type == rec_type)
             .collect()
     }

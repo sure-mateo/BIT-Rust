@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::models::{MediaInfo, Playlist};
 use crate::theme::ThemeManager;
+use bit_core::models::{MediaInfo, Playlist};
 
 /// Playlist widget for displaying and managing playlists
 pub struct PlaylistWidget {

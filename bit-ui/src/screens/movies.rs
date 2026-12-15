@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
 use crate::theme::ThemeManager;
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Movies screen
 pub struct MoviesScreen {
@@ -45,30 +45,49 @@ impl MoviesScreen {
     /// Load popular movies
     pub async fn load_popular(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.popular_movies(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_movie).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_movie)
+            .collect())
     }
 
     /// Load top rated movies
     pub async fn load_top_rated(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.top_rated_movies(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_movie).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_movie)
+            .collect())
     }
 
     /// Load upcoming movies
     pub async fn load_upcoming(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.upcoming_movies(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_movie).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_movie)
+            .collect())
     }
 
     /// Search movies
     pub async fn search(&self, query: &str, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.search_movies(query, page, false).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_movie).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_movie)
+            .collect())
     }
 
     /// Get movie details
     pub async fn get_details(&self, id: i32) -> Result<MediaInfo> {
-        let movie = self.tmdb_client.movie_details(id, Some("credits,videos,recommendations,watch/providers")).await?;
+        let movie = self
+            .tmdb_client
+            .movie_details(id, Some("credits,videos,recommendations,watch/providers"))
+            .await?;
         Ok(MediaInfo::from_movie(&movie))
     }
 
@@ -88,7 +107,9 @@ impl MoviesScreen {
             if let Some(tmdb_id) = media.tmdb_id {
                 let in_list = self.db.is_in_watchlist(user.id, "movie", tmdb_id).await?;
                 if in_list {
-                    self.db.remove_from_watchlist(user.id, "movie", tmdb_id).await?;
+                    self.db
+                        .remove_from_watchlist(user.id, "movie", tmdb_id)
+                        .await?;
                     Ok(false)
                 } else {
                     let item = bit_core::models::WatchlistItem {

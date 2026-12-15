@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks};
 use crate::theme::ThemeManager;
+use crate::{AppState, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Series screen
 pub struct SeriesScreen {
@@ -45,68 +45,117 @@ impl SeriesScreen {
     /// Load popular series
     pub async fn load_popular(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.popular_series(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_series).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_series)
+            .collect())
     }
 
     /// Load top rated series
     pub async fn load_top_rated(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.top_rated_series(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_series).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_series)
+            .collect())
     }
 
     /// Load on the air series
     pub async fn load_on_the_air(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.on_the_air_series(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_series).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_series)
+            .collect())
     }
 
     /// Load airing today series
     pub async fn load_airing_today(&self, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.airing_today_series(page).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_series).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_series)
+            .collect())
     }
 
     /// Search series
     pub async fn search(&self, query: &str, page: u32) -> Result<Vec<MediaInfo>> {
         let result = self.tmdb_client.search_series(query, page, false).await?;
-        Ok(result.results.into_iter().map(MediaInfo::from_series).collect())
+        Ok(result
+            .results
+            .into_iter()
+            .map(MediaInfo::from_series)
+            .collect())
     }
 
     /// Get series details
     pub async fn get_details(&self, id: i32) -> Result<MediaInfo> {
-        let series = self.tmdb_client.series_details(id, Some("credits,videos,recommendations,watch/providers")).await?;
+        let series = self
+            .tmdb_client
+            .series_details(id, Some("credits,videos,recommendations,watch/providers"))
+            .await?;
         Ok(MediaInfo::from_series(&series))
     }
 
     /// Get season details
     pub async fn get_season(&self, series_id: i32, season_number: i32) -> Result<Vec<MediaInfo>> {
-        let season = self.tmdb_client.season_details(series_id, season_number).await?;
-        Ok(season.episodes.into_iter().map(|e| MediaInfo {
-            id: format!("episode_{}_{}_{}", series_id, season_number, e.episode_number),
-            type_: crate::MediaType::Series,
-            title: e.name,
-            poster: e.still_path,
-            backdrop: None,
-            year: e.air_date.as_ref().and_then(|d| d.split('-').next()).and_then(|y| y.parse().ok()),
-            rating: Some(e.vote_average),
-            genre: vec![],
-            description: Some(e.overview),
-            tmdb_id: Some(e.id),
-            addon_id: None,
-            stream_url: None,
-        }).collect())
+        let season = self
+            .tmdb_client
+            .season_details(series_id, season_number)
+            .await?;
+        Ok(season
+            .episodes
+            .into_iter()
+            .map(|e| MediaInfo {
+                id: format!(
+                    "episode_{}_{}_{}",
+                    series_id, season_number, e.episode_number
+                ),
+                type_: crate::MediaType::Series,
+                title: e.name,
+                poster: e.still_path,
+                backdrop: None,
+                year: e
+                    .air_date
+                    .as_ref()
+                    .and_then(|d| d.split('-').next())
+                    .and_then(|y| y.parse().ok()),
+                rating: Some(e.vote_average),
+                genre: vec![],
+                description: Some(e.overview),
+                tmdb_id: Some(e.id),
+                addon_id: None,
+                stream_url: None,
+            })
+            .collect())
     }
 
     /// Get episode details
-    pub async fn get_episode(&self, series_id: i32, season_number: i32, episode_number: i32) -> Result<MediaInfo> {
-        let episode = self.tmdb_client.episode_details(series_id, season_number, episode_number).await?;
+    pub async fn get_episode(
+        &self,
+        series_id: i32,
+        season_number: i32,
+        episode_number: i32,
+    ) -> Result<MediaInfo> {
+        let episode = self
+            .tmdb_client
+            .episode_details(series_id, season_number, episode_number)
+            .await?;
         Ok(MediaInfo {
             id: format!("episode_{}_{}_{}", series_id, season_number, episode_number),
             type_: crate::MediaType::Series,
             title: episode.name,
             poster: episode.still_path,
             backdrop: None,
-            year: episode.air_date.as_ref().and_then(|d| d.split('-').next()).and_then(|y| y.parse().ok()),
+            year: episode
+                .air_date
+                .as_ref()
+                .and_then(|d| d.split('-').next())
+                .and_then(|y| y.parse().ok()),
             rating: Some(episode.vote_average),
             genre: vec![],
             description: Some(episode.overview),
@@ -132,7 +181,9 @@ impl SeriesScreen {
             if let Some(tmdb_id) = media.tmdb_id {
                 let in_list = self.db.is_in_watchlist(user.id, "series", tmdb_id).await?;
                 if in_list {
-                    self.db.remove_from_watchlist(user.id, "series", tmdb_id).await?;
+                    self.db
+                        .remove_from_watchlist(user.id, "series", tmdb_id)
+                        .await?;
                     Ok(false)
                 } else {
                     let item = bit_core::models::WatchlistItem {

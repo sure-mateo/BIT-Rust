@@ -104,7 +104,11 @@ impl TvLiveScreen {
     pub fn filtered_channels(&self) -> Vec<&LiveChannelItem> {
         if let Some(cat) = &self.selected_category {
             if cat != "All" {
-                return self.channels.iter().filter(|c| c.category.as_ref() == Some(cat)).collect();
+                return self
+                    .channels
+                    .iter()
+                    .filter(|c| c.category.as_ref() == Some(cat))
+                    .collect();
             }
         }
         self.channels.iter().collect()

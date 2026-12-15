@@ -63,7 +63,9 @@ impl EmptyState {
         Self::new(theme)
             .with_icon("heart".to_string())
             .with_title("No Favorites Yet".to_string())
-            .with_description("Add channels to your favorites by clicking the heart icon".to_string())
+            .with_description(
+                "Add channels to your favorites by clicking the heart icon".to_string(),
+            )
     }
 
     /// Preset: No watch history

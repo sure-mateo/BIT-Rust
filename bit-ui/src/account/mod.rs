@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
 use crate::theme::ThemeManager;
+use bit_core::{Config, Database, models::*};
 
 /// Account dashboard for user profile and settings
 pub struct AccountDashboard {
@@ -40,7 +40,12 @@ impl AccountDashboard {
 
     /// Get user profile data
     pub async fn profile_data(&self) -> Result<ProfileData> {
-        let user = self.user.read().await.clone().ok_or(anyhow::anyhow!("Not logged in"))?;
+        let user = self
+            .user
+            .read()
+            .await
+            .clone()
+            .ok_or(anyhow::anyhow!("Not logged in"))?;
 
         let favorites = self.db.get_user_favorites(user.id).await?;
         let watch_history = self.db.get_user_watch_history(user.id, Some(10)).await?;
@@ -63,14 +68,22 @@ impl AccountDashboard {
 
     /// Get watch statistics
     pub async fn watch_statistics(&self) -> Result<WatchStatistics> {
-        let user = self.user.read().await.clone().ok_or(anyhow::anyhow!("Not logged in"))?;
+        let user = self
+            .user
+            .read()
+            .await
+            .clone()
+            .ok_or(anyhow::anyhow!("Not logged in"))?;
 
         let history = self.db.get_user_watch_history(user.id, None).await?;
         let progress = self.db.get_user_watch_progress(user.id).await?;
 
         let total_watched = history.len();
         let total_progress = progress.len();
-        let completed = progress.iter().filter(|p| p.current_time >= p.duration * 0.9).count();
+        let completed = progress
+            .iter()
+            .filter(|p| p.current_time >= p.duration * 0.9)
+            .count();
         let in_progress = total_progress - completed;
 
         // Calculate total watch time

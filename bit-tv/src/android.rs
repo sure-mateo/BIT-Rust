@@ -228,7 +228,9 @@ pub struct AndroidTvService;
 #[cfg(not(target_os = "android"))]
 impl AndroidTvService {
     pub fn new() -> anyhow::Result<Self> {
-        Err(anyhow::anyhow!("Android TV service only available on Android"))
+        Err(anyhow::anyhow!(
+            "Android TV service only available on Android"
+        ))
     }
 }
 
@@ -238,7 +240,9 @@ pub struct MediaSessionCompat;
 #[cfg(not(target_os = "android"))]
 impl MediaSessionCompat {
     pub fn new(_env: &mut std::ffi::c_void, _package_name: &str) -> anyhow::Result<Self> {
-        Err(anyhow::anyhow!("MediaSessionCompat only available on Android"))
+        Err(anyhow::anyhow!(
+            "MediaSessionCompat only available on Android"
+        ))
     }
 }
 

@@ -74,19 +74,26 @@ impl AudioTrackManager {
 
     /// Get selected track object
     pub fn selected_track_obj(&self) -> Option<AudioTrack> {
-        self.selected_track.read().as_ref().and_then(|id| self.tracks.read().get(id).cloned())
+        self.selected_track
+            .read()
+            .as_ref()
+            .and_then(|id| self.tracks.read().get(id).cloned())
     }
 
     /// Find track by language
     pub fn find_by_language(&self, language: &str) -> Option<AudioTrack> {
-        self.tracks.read().values()
+        self.tracks
+            .read()
+            .values()
             .find(|t| t.language.eq_ignore_ascii_case(language))
             .cloned()
     }
 
     /// Find track by codec
     pub fn find_by_codec(&self, codec: &str) -> Option<AudioTrack> {
-        self.tracks.read().values()
+        self.tracks
+            .read()
+            .values()
             .find(|t| t.codec.eq_ignore_ascii_case(codec))
             .cloned()
     }
@@ -95,7 +102,10 @@ impl AudioTrackManager {
     pub fn preferred_track(&self, preferred_languages: &[String]) -> Option<AudioTrack> {
         let tracks = self.tracks.read();
         for lang in preferred_languages {
-            if let Some(track) = tracks.values().find(|t| t.language.eq_ignore_ascii_case(lang)) {
+            if let Some(track) = tracks
+                .values()
+                .find(|t| t.language.eq_ignore_ascii_case(lang))
+            {
                 return Some(track.clone());
             }
         }
@@ -115,7 +125,7 @@ impl Default for AudioTrackManager {
 pub struct AudioTrackInfo {
     #[serde(flatten)]
     pub track: AudioTrack,
-    pub layout: Option<String>,      // e.g., "5.1", "7.1", "stereo"
+    pub layout: Option<String>,        // e.g., "5.1", "7.1", "stereo"
     pub sample_format: Option<String>, // e.g., "fltp", "s16p"
     pub bit_depth: Option<i32>,
     pub is_default: bool,
@@ -315,12 +325,18 @@ pub mod codecs {
 
     /// Check if codec is lossless
     pub fn is_lossless(codec: &str) -> bool {
-        matches!(codec.to_lowercase().as_str(), "flac" | "alac" | "pcm" | "wav" | "truehd" | "dts-hd-ma")
+        matches!(
+            codec.to_lowercase().as_str(),
+            "flac" | "alac" | "pcm" | "wav" | "truehd" | "dts-hd-ma"
+        )
     }
 
     /// Check if codec is surround
     pub fn is_surround(codec: &str) -> bool {
-        matches!(codec.to_lowercase().as_str(), "ac3" | "eac3" | "truehd" | "dts" | "dts-hd" | "dts-hd-ma" | "dts:x")
+        matches!(
+            codec.to_lowercase().as_str(),
+            "ac3" | "eac3" | "truehd" | "dts" | "dts-hd" | "dts-hd-ma" | "dts:x"
+        )
     }
 }
 

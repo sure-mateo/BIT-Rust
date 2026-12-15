@@ -77,7 +77,10 @@ impl Tooltip {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["tooltip".to_string()];
-        classes.push(format!("tooltip-{}", format!("{:?}", self.position).to_lowercase()));
+        classes.push(format!(
+            "tooltip-{}",
+            format!("{:?}", self.position).to_lowercase()
+        ));
         if self.disabled {
             classes.push("tooltip-disabled".to_string());
         }

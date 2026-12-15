@@ -34,7 +34,10 @@ impl Downloader {
             .build()
             .expect("Failed to create HTTP client");
 
-        Self { client, timeout: timeout_secs }
+        Self {
+            client,
+            timeout: timeout_secs,
+        }
     }
 
     /// Download file with progress channel
@@ -58,7 +61,11 @@ impl Downloader {
         url: &str,
         tx: mpsc::Sender<DownloadProgress>,
     ) -> Result<()> {
-        let response = client.get(url).send().await.context("Failed to start download")?;
+        let response = client
+            .get(url)
+            .send()
+            .await
+            .context("Failed to start download")?;
 
         if !response.status().is_success() {
             return Err(anyhow::anyhow!("Download failed: {}", response.status()));
@@ -89,8 +96,16 @@ impl Downloader {
             let now = std::time::Instant::now();
             if now.duration_since(last_update).as_millis() >= 100 {
                 let elapsed = now.duration_since(start_time).as_secs_f64();
-                let speed = if elapsed > 0.0 { (downloaded as f64 / elapsed) as u64 } else { 0 };
-                let percentage = if total_size > 0 { (downloaded as f32 / total_size as f32) * 100.0 } else { 0.0 };
+                let speed = if elapsed > 0.0 {
+                    (downloaded as f64 / elapsed) as u64
+                } else {
+                    0
+                };
+                let percentage = if total_size > 0 {
+                    (downloaded as f32 / total_size as f32) * 100.0
+                } else {
+                    0.0
+                };
                 let eta = if speed > 0 && total_size > downloaded {
                     Some(((total_size - downloaded) / speed) as u64)
                 } else {
@@ -116,20 +131,27 @@ impl Downloader {
         file.flush().await?;
         pb.finish();
 
-        let _ = tx.send(DownloadProgress {
-            bytes_downloaded: downloaded,
-            total_bytes: total_size,
-            percentage: 100.0,
-            speed_bps: 0,
-            eta_seconds: Some(0),
-        }).await;
+        let _ = tx
+            .send(DownloadProgress {
+                bytes_downloaded: downloaded,
+                total_bytes: total_size,
+                percentage: 100.0,
+                speed_bps: 0,
+                eta_seconds: Some(0),
+            })
+            .await;
 
         Ok(())
     }
 
     /// Download to specific path
     pub async fn download_to_path(&self, url: &str, path: &Path) -> Result<u64> {
-        let response = self.client.get(url).send().await.context("Failed to start download")?;
+        let response = self
+            .client
+            .get(url)
+            .send()
+            .await
+            .context("Failed to start download")?;
 
         if !response.status().is_success() {
             return Err(anyhow::anyhow!("Download failed: {}", response.status()));

@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::{NavigationTarget, LibraryTab, callbacks};
-use crate::theme::ThemeManager;
 use crate::navigation::NavigationController;
+use crate::theme::ThemeManager;
+use crate::{LibraryTab, NavigationTarget, callbacks};
 
 /// Sidebar navigation component
 pub struct Sidebar {
@@ -19,10 +19,7 @@ pub struct Sidebar {
 
 impl Sidebar {
     /// Create new sidebar
-    pub fn new(
-        navigation: Arc<NavigationController>,
-        theme: Arc<ThemeManager>,
-    ) -> Self {
+    pub fn new(navigation: Arc<NavigationController>, theme: Arc<ThemeManager>) -> Self {
         Self {
             navigation,
             theme,

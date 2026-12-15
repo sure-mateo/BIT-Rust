@@ -78,8 +78,14 @@ impl Badge {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["badge".to_string()];
-        classes.push(format!("badge-{}", format!("{:?}", self.variant).to_lowercase()));
-        classes.push(format!("badge-{}", format!("{:?}", self.size).to_lowercase()));
+        classes.push(format!(
+            "badge-{}",
+            format!("{:?}", self.variant).to_lowercase()
+        ));
+        classes.push(format!(
+            "badge-{}",
+            format!("{:?}", self.size).to_lowercase()
+        ));
         if self.dot {
             classes.push("badge-dot".to_string());
         }
@@ -128,7 +134,9 @@ pub fn status_badge(theme: Arc<ThemeManager>, status: &str) -> Badge {
         "trending" => ("TRENDING", BadgeVariant::Warning),
         _ => (status.to_uppercase().as_str(), BadgeVariant::Default),
     };
-    Badge::new(theme, label.to_string()).with_variant(variant).with_size(BadgeSize::Small)
+    Badge::new(theme, label.to_string())
+        .with_variant(variant)
+        .with_size(BadgeSize::Small)
 }
 
 /// Quality badge preset
@@ -142,7 +150,9 @@ pub fn quality_badge(theme: Arc<ThemeManager>, quality: &str) -> Badge {
         "360p" => BadgeVariant::Outline,
         _ => BadgeVariant::Default,
     };
-    Badge::new(theme, quality.to_uppercase()).with_variant(variant).with_size(BadgeSize::Small)
+    Badge::new(theme, quality.to_uppercase())
+        .with_variant(variant)
+        .with_size(BadgeSize::Small)
 }
 
 #[cfg(test)]

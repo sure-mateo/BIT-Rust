@@ -1,14 +1,14 @@
 //! Navigation Controller
 
-use std::sync::Arc;
 use std::collections::VecDeque;
+use std::sync::Arc;
 
 use anyhow::Result;
 use parking_lot::RwLock;
 use tokio::sync::broadcast;
 use tracing::debug;
 
-use super::{NavigationTarget, AppState};
+use super::{AppState, NavigationTarget};
 use crate::theme::ThemeManager;
 
 /// Navigation controller managing screen stack and history
@@ -25,9 +25,16 @@ pub struct NavigationController {
 /// Navigation event
 #[derive(Debug, Clone)]
 pub enum NavigationEvent {
-    Navigated { from: NavigationTarget, to: NavigationTarget },
-    SidebarToggled { open: bool },
-    UserLoginChanged { logged_in: bool },
+    Navigated {
+        from: NavigationTarget,
+        to: NavigationTarget,
+    },
+    SidebarToggled {
+        open: bool,
+    },
+    UserLoginChanged {
+        logged_in: bool,
+    },
     BackRequested,
     ForwardRequested,
 }
@@ -117,7 +124,9 @@ impl NavigationController {
     pub async fn toggle_sidebar(&self) -> Result<()> {
         let mut open = self.sidebar_open.write();
         *open = !*open;
-        let _ = self.event_tx.send(NavigationEvent::SidebarToggled { open: *open });
+        let _ = self
+            .event_tx
+            .send(NavigationEvent::SidebarToggled { open: *open });
         Ok(())
     }
 
@@ -136,7 +145,9 @@ impl NavigationController {
     /// Set user logged in state
     pub async fn set_user_logged_in(&self, logged_in: bool) -> Result<()> {
         *self.user_logged_in.write() = logged_in;
-        let _ = self.event_tx.send(NavigationEvent::UserLoginChanged { logged_in });
+        let _ = self
+            .event_tx
+            .send(NavigationEvent::UserLoginChanged { logged_in });
         Ok(())
     }
 
@@ -267,14 +278,20 @@ impl DeepLinkHandler {
             "/live" => self.navigation.navigate(NavigationTarget::Live).await?,
             "/movies" => self.navigation.navigate(NavigationTarget::Movies).await?,
             "/series" => self.navigation.navigate(NavigationTarget::Series).await?,
-            "/library" => self.navigation.navigate(NavigationTarget::Library(super::LibraryTab::Favorites)).await?,
+            "/library" => {
+                self.navigation
+                    .navigate(NavigationTarget::Library(super::LibraryTab::Favorites))
+                    .await?
+            }
             "/search" => self.navigation.navigate(NavigationTarget::Search).await?,
             "/settings" => self.navigation.navigate(NavigationTarget::Settings).await?,
             "/account" => self.navigation.navigate(NavigationTarget::Account).await?,
             "/player" => {
                 // Parse query params for media info
                 if let Some(media) = self.parse_media_from_query(url.query()) {
-                    self.navigation.navigate(NavigationTarget::Player(media)).await?;
+                    self.navigation
+                        .navigate(NavigationTarget::Player(media))
+                        .await?;
                 }
             }
             _ => return Ok(false),
@@ -289,7 +306,8 @@ impl DeepLinkHandler {
 
     fn parse_media_from_query(&self, query: Option<&str>) -> Option<super::MediaInfo> {
         let query = query?;
-        let params: std::collections::HashMap<_, _> = url::form_urlencoded::parse(query.as_bytes()).collect();
+        let params: std::collections::HashMap<_, _> =
+            url::form_urlencoded::parse(query.as_bytes()).collect();
 
         let media_type = params.get("type")?.as_str();
         let id = params.get("id")?.as_str();
@@ -299,8 +317,15 @@ impl DeepLinkHandler {
             id: format!("{}_{}", media_type, id),
             media_type: media_type.to_string(),
             title: title.to_string(),
-            stream_url: params.get("url").map(|s| s.as_str()).unwrap_or("").to_string(),
-            duration: params.get("duration").and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            stream_url: params
+                .get("url")
+                .map(|s| s.as_str())
+                .unwrap_or("")
+                .to_string(),
+            duration: params
+                .get("duration")
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(0.0),
             width: 0,
             height: 0,
             video_codec: String::new(),

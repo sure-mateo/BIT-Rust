@@ -51,7 +51,10 @@ impl SyncService {
         // Start background sync task
         self.start_sync_loop().await?;
 
-        info!("Sync service initialized with {} endpoints", self.config.endpoints.len());
+        info!(
+            "Sync service initialized with {} endpoints",
+            self.config.endpoints.len()
+        );
         Ok(())
     }
 
@@ -98,9 +101,7 @@ impl SyncService {
         endpoints: &Arc<RwLock<Vec<SyncEndpoint>>>,
     ) -> Result<()> {
         let endpoints = endpoints.read().await.clone();
-        let enabled_endpoints: Vec<_> = endpoints.into_iter()
-            .filter(|e| e.enabled)
-            .collect();
+        let enabled_endpoints: Vec<_> = endpoints.into_iter().filter(|e| e.enabled).collect();
 
         for endpoint in enabled_endpoints {
             if let Err(e) = Self::sync_endpoint(http, db, config, &endpoint).await {
@@ -145,20 +146,25 @@ impl SyncService {
     }
 
     /// Fetch remote state from endpoint
-    async fn fetch_remote_state(
-        http: &HttpClient,
-        endpoint: &SyncEndpoint,
-    ) -> Result<SyncData> {
+    async fn fetch_remote_state(http: &HttpClient, endpoint: &SyncEndpoint) -> Result<SyncData> {
         let url = format!("{}/api/sync/state", endpoint.url.trim_end_matches('/'));
-        let response = http.execute_with_retry(http.get(&url)
-            .header("Authorization", format!("Bearer {}", endpoint.api_key.as_deref().unwrap_or(""))))
+        let response = http
+            .execute_with_retry(http.get(&url).header(
+                "Authorization",
+                format!("Bearer {}", endpoint.api_key.as_deref().unwrap_or("")),
+            ))
             .await?;
 
         if !response.status().is_success() {
-            return Err(Error::Sync(format!("Failed to fetch remote state: {}", response.status())));
+            return Err(Error::Sync(format!(
+                "Failed to fetch remote state: {}",
+                response.status()
+            )));
         }
 
-        let data: SyncData = response.json().await
+        let data: SyncData = response
+            .json()
+            .await
             .map_err(|e| Error::Sync(e.to_string()))?;
         Ok(data)
     }
@@ -188,22 +194,32 @@ impl SyncService {
             ConflictResolution::Merge => {
                 // Merge: last write wins per field
                 merged.favorites = merge_vec(local.favorites.clone(), remote.favorites.clone());
-                merged.watch_history = merge_vec(local.watch_history.clone(), remote.watch_history.clone());
-                merged.watch_progress = merge_vec(local.watch_progress.clone(), remote.watch_progress.clone());
+                merged.watch_history =
+                    merge_vec(local.watch_history.clone(), remote.watch_history.clone());
+                merged.watch_progress =
+                    merge_vec(local.watch_progress.clone(), remote.watch_progress.clone());
                 merged.watchlist = merge_vec(local.watchlist.clone(), remote.watchlist.clone());
                 merged.playlists = merge_vec(local.playlists.clone(), remote.playlists.clone());
-                merged.playlist_channels = merge_vec(local.playlist_channels.clone(), remote.playlist_channels.clone());
+                merged.playlist_channels = merge_vec(
+                    local.playlist_channels.clone(),
+                    remote.playlist_channels.clone(),
+                );
                 merged.settings = merge_map(local.settings.clone(), remote.settings.clone());
                 merged.addons = merge_vec(local.addons.clone(), remote.addons.clone());
             }
             ConflictResolution::Ask => {
                 // Would need user interaction - fallback to merge
                 merged.favorites = merge_vec(local.favorites.clone(), remote.favorites.clone());
-                merged.watch_history = merge_vec(local.watch_history.clone(), remote.watch_history.clone());
-                merged.watch_progress = merge_vec(local.watch_progress.clone(), remote.watch_progress.clone());
+                merged.watch_history =
+                    merge_vec(local.watch_history.clone(), remote.watch_history.clone());
+                merged.watch_progress =
+                    merge_vec(local.watch_progress.clone(), remote.watch_progress.clone());
                 merged.watchlist = merge_vec(local.watchlist.clone(), remote.watchlist.clone());
                 merged.playlists = merge_vec(local.playlists.clone(), remote.playlists.clone());
-                merged.playlist_channels = merge_vec(local.playlist_channels.clone(), remote.playlist_channels.clone());
+                merged.playlist_channels = merge_vec(
+                    local.playlist_channels.clone(),
+                    remote.playlist_channels.clone(),
+                );
                 merged.settings = merge_map(local.settings.clone(), remote.settings.clone());
                 merged.addons = merge_vec(local.addons.clone(), remote.addons.clone());
             }
@@ -219,13 +235,22 @@ impl SyncService {
         state: &SyncData,
     ) -> Result<()> {
         let url = format!("{}/api/sync/state", endpoint.url.trim_end_matches('/'));
-        let response = http.execute_with_retry(http.post(&url)
-            .header("Authorization", format!("Bearer {}", endpoint.api_key.as_deref().unwrap_or("")))
-            .json(state))
+        let response = http
+            .execute_with_retry(
+                http.post(&url)
+                    .header(
+                        "Authorization",
+                        format!("Bearer {}", endpoint.api_key.as_deref().unwrap_or("")),
+                    )
+                    .json(state),
+            )
             .await?;
 
         if !response.status().is_success() {
-            return Err(Error::Sync(format!("Failed to push state: {}", response.status())));
+            return Err(Error::Sync(format!(
+                "Failed to push state: {}",
+                response.status()
+            )));
         }
 
         Ok(())
@@ -291,7 +316,10 @@ where
 }
 
 /// Merge two maps (last write wins)
-fn merge_map<K, V>(mut local: std::collections::HashMap<K, V>, remote: std::collections::HashMap<K, V>) -> std::collections::HashMap<K, V>
+fn merge_map<K, V>(
+    mut local: std::collections::HashMap<K, V>,
+    remote: std::collections::HashMap<K, V>,
+) -> std::collections::HashMap<K, V>
 where
     K: std::hash::Hash + Eq + Clone,
     V: Clone,
@@ -321,7 +349,10 @@ impl HasId for crate::models::WatchHistory {
 
 impl HasId for crate::models::WatchProgress {
     fn id(&self) -> String {
-        format!("{}:{}:{}:{}:{}", self.user_id, self.media_type, self.tmdb_id, self.season, self.episode)
+        format!(
+            "{}:{}:{}:{}:{}",
+            self.user_id, self.media_type, self.tmdb_id, self.season, self.episode
+        )
     }
 }
 

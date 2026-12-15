@@ -92,7 +92,10 @@ impl Toast {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["toast".to_string()];
-        classes.push(format!("toast-{}", format!("{:?}", self.toast_type).to_lowercase()));
+        classes.push(format!(
+            "toast-{}",
+            format!("{:?}", self.toast_type).to_lowercase()
+        ));
         if self.dismissible {
             classes.push("toast-dismissible".to_string());
         }
@@ -193,14 +196,20 @@ impl ToastManager {
     }
 
     pub fn show_error(&mut self, id: String, message: String) {
-        self.show(Toast::new(self.theme.clone(), id, message).with_type(ToastType::Error).with_duration(6000));
+        self.show(
+            Toast::new(self.theme.clone(), id, message)
+                .with_type(ToastType::Error)
+                .with_duration(6000),
+        );
     }
 
     pub fn show_loading(&mut self, id: String, message: String) {
-        self.show(Toast::new(self.theme.clone(), id, message)
-            .with_type(ToastType::Loading)
-            .with_dismissible(false)
-            .with_duration(0));
+        self.show(
+            Toast::new(self.theme.clone(), id, message)
+                .with_type(ToastType::Loading)
+                .with_dismissible(false)
+                .with_duration(0),
+        );
     }
 
     pub fn dismiss(&mut self, id: &str) {

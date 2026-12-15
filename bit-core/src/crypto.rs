@@ -12,14 +12,14 @@ use std::sync::Arc;
 
 use anyhow::Context;
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Algorithm, Argon2, Params, Version,
+    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
 };
 use chacha20poly1305::{
-    aead::{Aead, AeadCore, KeyInit, OsRng as AeadOsRng},
     ChaCha20Poly1305, Key, Nonce,
+    aead::{Aead, AeadCore, KeyInit, OsRng as AeadOsRng},
 };
-use ed25519_dalek::{SigningKey, VerifyingKey, Signer, Verifier};
+use ed25519_dalek::{Signer, SigningKey, Verifier, VerifyingKey};
 use rand::RngCore;
 use secrecy::{ExposeSecret, SecretBox, SecretString};
 use sha2::{Digest, Sha256, Sha512};
@@ -218,9 +218,16 @@ impl CryptoService {
     }
 
     /// Verify Ed25519 signature
-    pub fn verify_ed25519(&self, data: &[u8], signature: &[u8], verifying_key: &[u8; 32]) -> Result<bool> {
-        let key = VerifyingKey::from_bytes(verifying_key).map_err(|e| Error::Crypto(format!("Invalid verifying key: {e}")))?;
-        let sig = ed25519_dalek::Signature::from_slice(signature).map_err(|e| Error::Crypto(format!("Invalid signature: {e}")))?;
+    pub fn verify_ed25519(
+        &self,
+        data: &[u8],
+        signature: &[u8],
+        verifying_key: &[u8; 32],
+    ) -> Result<bool> {
+        let key = VerifyingKey::from_bytes(verifying_key)
+            .map_err(|e| Error::Crypto(format!("Invalid verifying key: {e}")))?;
+        let sig = ed25519_dalek::Signature::from_slice(signature)
+            .map_err(|e| Error::Crypto(format!("Invalid signature: {e}")))?;
         Ok(key.verify(data, &sig).is_ok())
     }
 
@@ -240,7 +247,11 @@ impl CryptoService {
     }
 
     /// Perform X25519 key exchange
-    pub fn x25519_exchange(&self, our_secret: &[u8; 32], their_public: &[u8; 32]) -> Result<[u8; 32]> {
+    pub fn x25519_exchange(
+        &self,
+        our_secret: &[u8; 32],
+        their_public: &[u8; 32],
+    ) -> Result<[u8; 32]> {
         let secret = X25519StaticSecret::from(*our_secret);
         let public = X25519PublicKey::from(*their_public);
         let shared = secret.diffie_hellman(&public);
@@ -495,8 +506,14 @@ mod tests {
 
         let keypair = crypto.generate_ed25519_keypair().unwrap();
         let data = b"test message";
-        let signature = crypto.sign_ed25519(data, &keypair.signing_key.expose_secret()).unwrap();
-        assert!(crypto.verify_ed25519(data, &signature, &keypair.verifying_key).unwrap());
+        let signature = crypto
+            .sign_ed25519(data, &keypair.signing_key.expose_secret())
+            .unwrap();
+        assert!(
+            crypto
+                .verify_ed25519(data, &signature, &keypair.verifying_key)
+                .unwrap()
+        );
     }
 
     #[test]
@@ -507,8 +524,12 @@ mod tests {
         let alice = crypto.generate_x25519_keypair().unwrap();
         let bob = crypto.generate_x25519_keypair().unwrap();
 
-        let alice_shared = crypto.x25519_exchange(&alice.static_secret.expose_secret(), &bob.public_key).unwrap();
-        let bob_shared = crypto.x25519_exchange(&bob.static_secret.expose_secret(), &alice.public_key).unwrap();
+        let alice_shared = crypto
+            .x25519_exchange(&alice.static_secret.expose_secret(), &bob.public_key)
+            .unwrap();
+        let bob_shared = crypto
+            .x25519_exchange(&bob.static_secret.expose_secret(), &alice.public_key)
+            .unwrap();
         assert_eq!(alice_shared, bob_shared);
     }
 

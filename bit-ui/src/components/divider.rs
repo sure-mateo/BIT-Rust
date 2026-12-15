@@ -72,8 +72,14 @@ impl Divider {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["divider".to_string()];
-        classes.push(format!("divider-{}", format!("{:?}", self.orientation).to_lowercase()));
-        classes.push(format!("divider-{}", format!("{:?}", self.variant).to_lowercase()));
+        classes.push(format!(
+            "divider-{}",
+            format!("{:?}", self.orientation).to_lowercase()
+        ));
+        classes.push(format!(
+            "divider-{}",
+            format!("{:?}", self.variant).to_lowercase()
+        ));
         if self.dashed {
             classes.push("divider-dashed".to_string());
         }

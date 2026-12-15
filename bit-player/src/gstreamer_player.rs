@@ -23,9 +23,9 @@ use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
 #[cfg(feature = "gstreamer-backend")]
-use super::player_trait::*;
-#[cfg(feature = "gstreamer-backend")]
 use super::events::PlayerEventHandler;
+#[cfg(feature = "gstreamer-backend")]
+use super::player_trait::*;
 #[cfg(feature = "gstreamer-backend")]
 use crate::PlayerConfig;
 
@@ -73,7 +73,10 @@ impl GStreamerPlayer {
         let player = gst_player::Player::new().context("Failed to create GStreamer player")?;
 
         // Set up message handling
-        let bus = player.pipeline().bus().context("Failed to get pipeline bus")?;
+        let bus = player
+            .pipeline()
+            .bus()
+            .context("Failed to get pipeline bus")?;
         let state = self.state.clone();
         let event_senders = Arc::new(RwLock::new(self.event_senders.clone()));
 
@@ -88,7 +91,11 @@ impl GStreamerPlayer {
                 MessageView::Error(err) => {
                     let mut s = state.write();
                     s.status = PlaybackStatus::Error;
-                    s.error = Some(format!("{}: {}", err.error(), err.debug().unwrap_or_default()));
+                    s.error = Some(format!(
+                        "{}: {}",
+                        err.error(),
+                        err.debug().unwrap_or_default()
+                    ));
                 }
                 MessageView::StateChanged(sc) => {
                     let mut s = state.write();
@@ -144,7 +151,10 @@ impl Player for GStreamerPlayer {
         // Start playback
         self.play().await?;
 
-        self.emit_event(PlayerEvent::Started { media_id: self.state.read().media_id.clone().unwrap_or_default() }).await;
+        self.emit_event(PlayerEvent::Started {
+            media_id: self.state.read().media_id.clone().unwrap_or_default(),
+        })
+        .await;
 
         Ok(())
     }
@@ -169,7 +179,8 @@ impl Player for GStreamerPlayer {
             state.status = PlaybackStatus::Stopped;
             state.position = 0.0;
         }
-        self.emit_event(PlayerEvent::Stopped { position: 0.0 }).await;
+        self.emit_event(PlayerEvent::Stopped { position: 0.0 })
+            .await;
         Ok(())
     }
 
@@ -177,14 +188,24 @@ impl Player for GStreamerPlayer {
         let player = self.player.as_ref().ok_or(PlayerError::NotInitialized)?;
         let pos = gst::ClockTime::from_seconds_f64(position);
         player.seek(pos).context("Failed to seek")?;
-        self.emit_event(PlayerEvent::PositionChanged { position, duration: self.state.read().duration }).await;
+        self.emit_event(PlayerEvent::PositionChanged {
+            position,
+            duration: self.state.read().duration,
+        })
+        .await;
         Ok(())
     }
 
     async fn set_volume(&mut self, volume: f32) -> Result<()> {
         let player = self.player.as_ref().ok_or(PlayerError::NotInitialized)?;
-        player.set_volume(volume as f64).context("Failed to set volume")?;
-        self.emit_event(PlayerEvent::VolumeChanged { volume, muted: self.state.read().muted }).await;
+        player
+            .set_volume(volume as f64)
+            .context("Failed to set volume")?;
+        self.emit_event(PlayerEvent::VolumeChanged {
+            volume,
+            muted: self.state.read().muted,
+        })
+        .await;
         Ok(())
     }
 
@@ -200,7 +221,8 @@ impl Player for GStreamerPlayer {
         let player = self.player.as_ref().ok_or(PlayerError::NotInitialized)?;
         player.set_mute(muted).context("Failed to set mute")?;
         let vol = self.state.read().volume;
-        self.emit_event(PlayerEvent::VolumeChanged { volume: vol, muted }).await;
+        self.emit_event(PlayerEvent::VolumeChanged { volume: vol, muted })
+            .await;
         Ok(())
     }
 
@@ -233,7 +255,10 @@ impl Player for GStreamerPlayer {
             let mut state = self.state.write();
             state.quality = Some(quality_id.to_string());
         }
-        self.emit_event(PlayerEvent::QualityChanged { quality: quality_id.to_string() }).await;
+        self.emit_event(PlayerEvent::QualityChanged {
+            quality: quality_id.to_string(),
+        })
+        .await;
         Ok(())
     }
 
@@ -264,7 +289,10 @@ impl Player for GStreamerPlayer {
             let mut state = self.state.write();
             state.selected_audio = Some(track_id.to_string());
         }
-        self.emit_event(PlayerEvent::AudioTrackChanged { track_id: track_id.to_string() }).await;
+        self.emit_event(PlayerEvent::AudioTrackChanged {
+            track_id: track_id.to_string(),
+        })
+        .await;
         Ok(())
     }
 
@@ -281,7 +309,10 @@ impl Player for GStreamerPlayer {
             let mut state = self.state.write();
             state.selected_subtitle = track_id.map(|s| s.to_string());
         }
-        self.emit_event(PlayerEvent::SubtitleTrackChanged { track_id: track_id.map(|s| s.to_string()) }).await;
+        self.emit_event(PlayerEvent::SubtitleTrackChanged {
+            track_id: track_id.map(|s| s.to_string()),
+        })
+        .await;
         Ok(())
     }
 
@@ -318,7 +349,8 @@ impl Player for GStreamerPlayer {
         } else {
             self.set_subtitle_track(None).await?;
         }
-        self.emit_event(PlayerEvent::SubtitleVisibilityChanged { visible }).await;
+        self.emit_event(PlayerEvent::SubtitleVisibilityChanged { visible })
+            .await;
         Ok(())
     }
 
@@ -332,7 +364,8 @@ impl Player for GStreamerPlayer {
             let mut state = self.state.write();
             state.fullscreen = fullscreen;
         }
-        self.emit_event(PlayerEvent::FullscreenChanged { fullscreen }).await;
+        self.emit_event(PlayerEvent::FullscreenChanged { fullscreen })
+            .await;
         Ok(())
     }
 

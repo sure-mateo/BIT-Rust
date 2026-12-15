@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::{Quality, QualityManager};
 use crate::theme::ThemeManager;
+use bit_player::{Quality, QualityManager};
 
 /// Quality selector component
 pub struct QualitySelector {

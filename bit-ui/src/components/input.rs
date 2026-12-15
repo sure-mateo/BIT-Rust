@@ -470,11 +470,20 @@ mod tests {
     #[test]
     fn test_select() {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
-        let select = Select::new(theme, "language".to_string())
-            .with_options(vec![
-                SelectOption { value: "en".to_string(), label: "English".to_string(), disabled: false, icon: None },
-                SelectOption { value: "ar".to_string(), label: "Arabic".to_string(), disabled: false, icon: None },
-            ]);
+        let select = Select::new(theme, "language".to_string()).with_options(vec![
+            SelectOption {
+                value: "en".to_string(),
+                label: "English".to_string(),
+                disabled: false,
+                icon: None,
+            },
+            SelectOption {
+                value: "ar".to_string(),
+                label: "Arabic".to_string(),
+                disabled: false,
+                icon: None,
+            },
+        ]);
 
         assert_eq!(select.options.len(), 2);
     }

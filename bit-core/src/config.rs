@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use anyhow::Context;
 use config::{Config as ConfigBuilder, Environment, File, FileFormat};
-use figment::providers::{Format, Toml};
 use figment::Figment;
+use figment::providers::{Format, Toml};
 use serde::{Deserialize, Serialize};
 use tracing::info;
 
@@ -817,14 +817,12 @@ impl Default for TmdbConfig {
 impl Default for AddonsConfig {
     fn default() -> Self {
         Self {
-            default_manifests: vec![
-                "https://torrentio.stremio.ru/manifest.json".to_string(),
-            ],
+            default_manifests: vec!["https://torrentio.stremio.ru/manifest.json".to_string()],
             user_manifests: Vec::new(),
-            catalog_cache_ttl_secs: 3600,      // 1 hour
-            stream_cache_ttl_secs: 1800,       // 30 minutes
-            meta_cache_ttl_secs: 86400,        // 24 hours
-            subtitles_cache_ttl_secs: 86400,   // 24 hours
+            catalog_cache_ttl_secs: 3600,    // 1 hour
+            stream_cache_ttl_secs: 1800,     // 30 minutes
+            meta_cache_ttl_secs: 86400,      // 24 hours
+            subtitles_cache_ttl_secs: 86400, // 24 hours
             max_concurrent_requests: 10,
             request_timeout_secs: 15,
             verify_manifests: true,

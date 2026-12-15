@@ -25,9 +25,6 @@ url = { workspace = true }
 
 # Database
 sqlx = { workspace = true }
-sqlite = { workspace = true }
-r2d2 = { workspace = true }
-r2d2_sqlite = { workspace = true }
 
 # Crypto
 chacha20poly1305 = { workspace = true }
@@ -85,7 +82,7 @@ network = []
 tmdb = []
 addons = []
 realdebrid = []
-test-utils = ["sqlx/offline"]
+test-utils = []
 
 [dev-dependencies]
 tempfile = { workspace = true }
@@ -93,3 +90,19 @@ mockall = { workspace = true }
 proptest = { workspace = true }
 wiremock = { workspace = true }
 testcontainers = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+dbus = "0.9"
+wayland-client = "0.31"
+wayland-protocols = "0.31"
+x11rb = "0.11"
+systemd = "0.5"
+libc = "0.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_system_properties = "0.1"
+android_logger = "0.15"
+jni = { version = "0.21", features = ["invocation"] }
+ndk = { version = "0.8", features = ["api-level-23", "api-level-24", "api-level-28", "api-level-30"] }
+ndk-glue = "0.6"
+ndk-sys = "0.6"

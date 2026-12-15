@@ -5,25 +5,25 @@
 #![warn(missing_docs, missing_debug_implementations)]
 #![allow(clippy::module_name_repetitions)]
 
-pub mod app;
-pub mod theme;
-pub mod components;
-pub mod screens;
-pub mod navigation;
-pub mod settings;
-pub mod player_ui;
 pub mod account;
+pub mod app;
+pub mod components;
+pub mod navigation;
+pub mod player_ui;
+pub mod screens;
+pub mod settings;
+pub mod theme;
 pub mod tv;
 
-pub use app::BitApp;
-pub use theme::{Theme, ThemeMode, UiDensity, LiquidGlass};
-pub use navigation::NavigationController;
-pub use settings::SettingsManager;
-pub use player_ui::PlayerOverlay;
 pub use account::AccountDashboard;
+pub use app::BitApp;
+pub use navigation::NavigationController;
+pub use player_ui::PlayerOverlay;
+pub use settings::SettingsManager;
+pub use theme::{LiquidGlass, Theme, ThemeMode, UiDensity};
 pub use tv::TvInterface;
 
-use bit_core::{Config, Database, CryptoService};
+use bit_core::{Config, CryptoService, Database};
 use bit_player::PlayerControls;
 use std::sync::Arc;
 

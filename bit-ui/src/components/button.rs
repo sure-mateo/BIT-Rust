@@ -102,7 +102,10 @@ impl Button {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["btn".to_string()];
-        classes.push(format!("btn-{}", format!("{:?}", self.variant).to_lowercase()));
+        classes.push(format!(
+            "btn-{}",
+            format!("{:?}", self.variant).to_lowercase()
+        ));
         classes.push(format!("btn-{}", format!("{:?}", self.size).to_lowercase()));
         if self.full_width {
             classes.push("btn-full-width".to_string());
@@ -213,7 +216,10 @@ mod tests {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let mut group = ButtonGroup::new(theme);
         group.add_button(Button::new(group.theme.clone(), "OK".to_string()));
-        group.add_button(Button::new(group.theme.clone(), "Cancel".to_string()).with_variant(ButtonVariant::Secondary));
+        group.add_button(
+            Button::new(group.theme.clone(), "Cancel".to_string())
+                .with_variant(ButtonVariant::Secondary),
+        );
         assert_eq!(group.buttons.len(), 2);
     }
 }

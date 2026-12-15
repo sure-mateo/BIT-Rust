@@ -227,7 +227,11 @@ pub struct UpdateManager {
 
 impl UpdateManager {
     /// Create new update manager
-    pub fn new(notifier: Arc<UpdateNotifier>, current_version: semver::Version, config: crate::UpdaterConfig) -> Self {
+    pub fn new(
+        notifier: Arc<UpdateNotifier>,
+        current_version: semver::Version,
+        config: crate::UpdaterConfig,
+    ) -> Self {
         Self {
             notifier,
             current_version,

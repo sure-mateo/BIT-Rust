@@ -68,17 +68,15 @@ impl LeanbackAdapter {
         self.rows.push(LeanbackRow {
             id: "continue_watching".to_string(),
             title: "Continue Watching".to_string(),
-            items: vec![
-                LeanbackItem {
-                    id: "cw_1".to_string(),
-                    title: "Sample Movie".to_string(),
-                    description: Some("Episode 5 • 45%".to_string()),
-                    image: None,
-                    badge: Some("45%".to_string()),
-                    action: "play_cw_1".to_string(),
-                    content_type: LeanbackContentType::Movie,
-                },
-            ],
+            items: vec![LeanbackItem {
+                id: "cw_1".to_string(),
+                title: "Sample Movie".to_string(),
+                description: Some("Episode 5 • 45%".to_string()),
+                image: None,
+                badge: Some("45%".to_string()),
+                action: "play_cw_1".to_string(),
+                content_type: LeanbackContentType::Movie,
+            }],
             header: Some(LeanbackHeader {
                 id: "cw_header".to_string(),
                 title: "Continue Watching".to_string(),
@@ -91,17 +89,15 @@ impl LeanbackAdapter {
         self.rows.push(LeanbackRow {
             id: "trending_movies".to_string(),
             title: "Trending Movies".to_string(),
-            items: vec![
-                LeanbackItem {
-                    id: "tm_1".to_string(),
-                    title: "Popular Movie".to_string(),
-                    description: Some("2024 • Action • 8.5★".to_string()),
-                    image: None,
-                    badge: Some("4K HDR".to_string()),
-                    action: "play_tm_1".to_string(),
-                    content_type: LeanbackContentType::Movie,
-                },
-            ],
+            items: vec![LeanbackItem {
+                id: "tm_1".to_string(),
+                title: "Popular Movie".to_string(),
+                description: Some("2024 • Action • 8.5★".to_string()),
+                image: None,
+                badge: Some("4K HDR".to_string()),
+                action: "play_tm_1".to_string(),
+                content_type: LeanbackContentType::Movie,
+            }],
             header: Some(LeanbackHeader {
                 id: "tm_header".to_string(),
                 title: "Trending Movies".to_string(),
@@ -114,17 +110,15 @@ impl LeanbackAdapter {
         self.rows.push(LeanbackRow {
             id: "trending_series".to_string(),
             title: "Trending Series".to_string(),
-            items: vec![
-                LeanbackItem {
-                    id: "ts_1".to_string(),
-                    title: "Popular Series".to_string(),
-                    description: Some("3 Seasons • 30 Episodes • 8.8★".to_string()),
-                    image: None,
-                    badge: Some("4K".to_string()),
-                    action: "play_ts_1".to_string(),
-                    content_type: LeanbackContentType::Series,
-                },
-            ],
+            items: vec![LeanbackItem {
+                id: "ts_1".to_string(),
+                title: "Popular Series".to_string(),
+                description: Some("3 Seasons • 30 Episodes • 8.8★".to_string()),
+                image: None,
+                badge: Some("4K".to_string()),
+                action: "play_ts_1".to_string(),
+                content_type: LeanbackContentType::Series,
+            }],
             header: Some(LeanbackHeader {
                 id: "ts_header".to_string(),
                 title: "Trending Series".to_string(),
@@ -137,17 +131,15 @@ impl LeanbackAdapter {
         self.rows.push(LeanbackRow {
             id: "live_tv".to_string(),
             title: "Live TV".to_string(),
-            items: vec![
-                LeanbackItem {
-                    id: "live_1".to_string(),
-                    title: "Sports Channel".to_string(),
-                    description: Some("Live: Football Match".to_string()),
-                    image: None,
-                    badge: Some("LIVE".to_string()),
-                    action: "play_live_1".to_string(),
-                    content_type: LeanbackContentType::LiveChannel,
-                },
-            ],
+            items: vec![LeanbackItem {
+                id: "live_1".to_string(),
+                title: "Sports Channel".to_string(),
+                description: Some("Live: Football Match".to_string()),
+                image: None,
+                badge: Some("LIVE".to_string()),
+                action: "play_live_1".to_string(),
+                content_type: LeanbackContentType::LiveChannel,
+            }],
             header: Some(LeanbackHeader {
                 id: "live_header".to_string(),
                 title: "Live TV".to_string(),
@@ -160,16 +152,24 @@ impl LeanbackAdapter {
     }
 
     /// Build rows from media items
-    pub fn build_from_media(&mut self, title: &str, items: Vec<MediaInfo>, content_type: LeanbackContentType) -> Result<()> {
-        let leanback_items: Vec<LeanbackItem> = items.into_iter().map(|item| LeanbackItem {
-            id: item.id.clone(),
-            title: item.title,
-            description: item.description,
-            image: item.poster,
-            badge: item.quality,
-            action: format!("play_{}", item.id),
-            content_type,
-        }).collect();
+    pub fn build_from_media(
+        &mut self,
+        title: &str,
+        items: Vec<MediaInfo>,
+        content_type: LeanbackContentType,
+    ) -> Result<()> {
+        let leanback_items: Vec<LeanbackItem> = items
+            .into_iter()
+            .map(|item| LeanbackItem {
+                id: item.id.clone(),
+                title: item.title,
+                description: item.description,
+                image: item.poster,
+                badge: item.quality,
+                action: format!("play_{}", item.id),
+                content_type,
+            })
+            .collect();
 
         self.rows.push(LeanbackRow {
             id: title.to_lowercase().replace(' ', "_"),
@@ -179,7 +179,10 @@ impl LeanbackAdapter {
                 id: format!("header_{}", title.to_lowercase().replace(' ', "_")),
                 title: title.to_string(),
                 icon: None,
-                action: Some(format!("show_all_{}", title.to_lowercase().replace(' ', "_"))),
+                action: Some(format!(
+                    "show_all_{}",
+                    title.to_lowercase().replace(' ', "_")
+                )),
             }),
         });
 
@@ -226,7 +229,10 @@ impl LeanbackPresenter {
 
     /// Present item
     pub fn present_item(&self, row_index: usize, item_index: usize) -> Option<LeanbackItem> {
-        self.adapter.rows.get(row_index).and_then(|r| r.items.get(item_index).cloned())
+        self.adapter
+            .rows
+            .get(row_index)
+            .and_then(|r| r.items.get(item_index).cloned())
     }
 
     /// Get focused item action
@@ -241,7 +247,11 @@ impl LeanbackPresenter {
 
     /// Get item count for row
     pub fn item_count(&self, row_index: usize) -> usize {
-        self.adapter.rows.get(row_index).map(|r| r.items.len()).unwrap_or(0)
+        self.adapter
+            .rows
+            .get(row_index)
+            .map(|r| r.items.len())
+            .unwrap_or(0)
     }
 }
 

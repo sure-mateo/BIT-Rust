@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::PlayerControls;
 use crate::theme::ThemeManager;
+use bit_player::PlayerControls;
 
 /// Player controls overlay
 pub struct PlayerControlsOverlay {
@@ -59,12 +59,20 @@ impl PlayerControlsOverlay {
             playing: state.status == bit_core::models::PlaybackStatus::Playing,
             position: state.position,
             duration: state.duration,
-            progress: if state.duration > 0.0 { state.position / state.duration } else { 0.0 },
+            progress: if state.duration > 0.0 {
+                state.position / state.duration
+            } else {
+                0.0
+            },
             volume: state.volume,
             muted: state.muted,
             speed: state.speed,
             quality: state.quality,
-            available_qualities: state.available_qualities.iter().map(|q| q.id.clone()).collect(),
+            available_qualities: state
+                .available_qualities
+                .iter()
+                .map(|q| q.id.clone())
+                .collect(),
             selected_audio: state.selected_audio,
             available_audio: state.available_audio.clone(),
             selected_subtitle: state.selected_subtitle,

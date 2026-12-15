@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use crate::{NavigationTarget, callbacks};
 use crate::theme::ThemeManager;
+use crate::{NavigationTarget, callbacks};
 
 /// Tab bar for top-level navigation
 pub struct TabBar {

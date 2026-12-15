@@ -13,11 +13,11 @@ use parking_lot::RwLock;
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
-use super::player_trait::*;
-use super::events::PlayerEventHandler;
-use super::subtitle::SubtitleManager;
 use super::audio_track::AudioTrackManager;
+use super::events::PlayerEventHandler;
+use super::player_trait::*;
 use super::quality::QualityManager;
+use super::subtitle::SubtitleManager;
 use crate::PlayerConfig;
 
 /// MPV Player implementation
@@ -66,7 +66,11 @@ impl MpvPlayer {
 
         let mut options = MpvOptions::default();
         options.enable_logging = true;
-        options.log_level = if cfg!(debug_assertions) { "debug" } else { "info" };
+        options.log_level = if cfg!(debug_assertions) {
+            "debug"
+        } else {
+            "info"
+        };
 
         let mpv = Mpv::new(options).context("Failed to create MPV instance")?;
 
@@ -105,7 +109,10 @@ impl MpvPlayer {
         // Buffer settings
         mpv.set_property("cache", "yes")?;
         mpv.set_property("cache-secs", self.config.buffer_size_secs as i64)?;
-        mpv.set_property("demuxer-max-bytes", (self.config.max_buffer_size_secs as i64 * 1024 * 1024).to_string())?;
+        mpv.set_property(
+            "demuxer-max-bytes",
+            (self.config.max_buffer_size_secs as i64 * 1024 * 1024).to_string(),
+        )?;
 
         // Deinterlacing
         if self.config.deinterlace {
@@ -119,14 +126,21 @@ impl MpvPlayer {
         }
 
         // Subtitle settings
-        mpv.set_property("sub-ass-force-style", &format!(
-            "FontName={},FontSize={},Outline={},Shadow={},BackColor={}",
-            self.config.subtitle_font_family,
-            self.config.subtitle_font_size,
-            self.config.subtitle_outline_width,
-            self.config.subtitle_shadow_offset,
-            if self.config.subtitle_background { "&H80000000" } else { "&H00000000" }
-        ))?;
+        mpv.set_property(
+            "sub-ass-force-style",
+            &format!(
+                "FontName={},FontSize={},Outline={},Shadow={},BackColor={}",
+                self.config.subtitle_font_family,
+                self.config.subtitle_font_size,
+                self.config.subtitle_outline_width,
+                self.config.subtitle_shadow_offset,
+                if self.config.subtitle_background {
+                    "&H80000000"
+                } else {
+                    "&H00000000"
+                }
+            ),
+        )?;
 
         // Default subtitle language
         mpv.set_property("slang", &self.config.default_subtitle_language)?;
@@ -170,7 +184,11 @@ impl MpvPlayer {
         // Observe pause
         mpv.observe_property("pause", move |paused: bool| {
             let mut s = state.write();
-            s.status = if paused { PlaybackStatus::Paused } else { PlaybackStatus::Playing };
+            s.status = if paused {
+                PlaybackStatus::Paused
+            } else {
+                PlaybackStatus::Playing
+            };
         })?;
 
         // Observe volume
@@ -223,7 +241,11 @@ impl MpvPlayer {
                 state.duration = dur;
             }
             if let Ok(paused) = mpv.get_property::<bool>("pause") {
-                state.status = if paused { PlaybackStatus::Paused } else { PlaybackStatus::Playing };
+                state.status = if paused {
+                    PlaybackStatus::Paused
+                } else {
+                    PlaybackStatus::Playing
+                };
             }
             if let Ok(vol) = mpv.get_property::<f64>("volume") {
                 state.volume = vol as f32 / 100.0;
@@ -278,7 +300,10 @@ impl Player for MpvPlayer {
         // Start playback
         self.play().await?;
 
-        self.emit_event(PlayerEvent::Started { media_id: state.read().media_id.clone().unwrap_or_default() }).await;
+        self.emit_event(PlayerEvent::Started {
+            media_id: state.read().media_id.clone().unwrap_or_default(),
+        })
+        .await;
 
         Ok(())
     }
@@ -303,14 +328,19 @@ impl Player for MpvPlayer {
             state.status = PlaybackStatus::Stopped;
             state.position = 0.0;
         }
-        self.emit_event(PlayerEvent::Stopped { position: 0.0 }).await;
+        self.emit_event(PlayerEvent::Stopped { position: 0.0 })
+            .await;
         Ok(())
     }
 
     async fn seek(&mut self, position: f64) -> Result<()> {
         let mpv = self.mpv.as_ref().ok_or(PlayerError::NotInitialized)?;
         mpv.set_property("time-pos", position)?;
-        self.emit_event(PlayerEvent::PositionChanged { position, duration: self.state.read().duration }).await;
+        self.emit_event(PlayerEvent::PositionChanged {
+            position,
+            duration: self.state.read().duration,
+        })
+        .await;
         Ok(())
     }
 
@@ -318,7 +348,11 @@ impl Player for MpvPlayer {
         let mpv = self.mpv.as_ref().ok_or(PlayerError::NotInitialized)?;
         let vol = (volume.clamp(0.0, 1.0) * 100.0) as i64;
         mpv.set_property("volume", vol)?;
-        self.emit_event(PlayerEvent::VolumeChanged { volume, muted: self.state.read().muted }).await;
+        self.emit_event(PlayerEvent::VolumeChanged {
+            volume,
+            muted: self.state.read().muted,
+        })
+        .await;
         Ok(())
     }
 
@@ -330,7 +364,8 @@ impl Player for MpvPlayer {
         let mpv = self.mpv.as_ref().ok_or(PlayerError::NotInitialized)?;
         mpv.set_property("mute", muted)?;
         let vol = self.state.read().volume;
-        self.emit_event(PlayerEvent::VolumeChanged { volume: vol, muted }).await;
+        self.emit_event(PlayerEvent::VolumeChanged { volume: vol, muted })
+            .await;
         Ok(())
     }
 
@@ -361,7 +396,10 @@ impl Player for MpvPlayer {
         // MPV handles quality via ytdl or adaptive streaming
         // For HLS/DASH, we can use --hls-bitrate or similar
         // This is a simplified implementation
-        mpv.set_property("ytdl-format", &format!("bestvideo[height<={}]+bestaudio/best", quality_id))?;
+        mpv.set_property(
+            "ytdl-format",
+            &format!("bestvideo[height<={}]+bestaudio/best", quality_id),
+        )?;
 
         // Reload to apply
         let url = self.state.read().stream_url.clone();
@@ -372,7 +410,10 @@ impl Player for MpvPlayer {
             state.quality = Some(quality_id.to_string());
         }
 
-        self.emit_event(PlayerEvent::QualityChanged { quality: quality_id.to_string() }).await;
+        self.emit_event(PlayerEvent::QualityChanged {
+            quality: quality_id.to_string(),
+        })
+        .await;
         Ok(())
     }
 
@@ -408,7 +449,10 @@ impl Player for MpvPlayer {
                 let mut state = self.state.write();
                 state.selected_audio = Some(track_id.to_string());
             }
-            self.emit_event(PlayerEvent::AudioTrackChanged { track_id: track_id.to_string() }).await;
+            self.emit_event(PlayerEvent::AudioTrackChanged {
+                track_id: track_id.to_string(),
+            })
+            .await;
         } else {
             return Err(PlayerError::InvalidTrack(track_id.to_string()).into());
         }
@@ -435,7 +479,10 @@ impl Player for MpvPlayer {
                         let mut state = self.state.write();
                         state.selected_subtitle = Some(id.to_string());
                     }
-                    self.emit_event(PlayerEvent::SubtitleTrackChanged { track_id: Some(id.to_string()) }).await;
+                    self.emit_event(PlayerEvent::SubtitleTrackChanged {
+                        track_id: Some(id.to_string()),
+                    })
+                    .await;
                 } else {
                     return Err(PlayerError::InvalidTrack(id.to_string()).into());
                 }
@@ -446,7 +493,8 @@ impl Player for MpvPlayer {
                     let mut state = self.state.write();
                     state.selected_subtitle = None;
                 }
-                self.emit_event(PlayerEvent::SubtitleTrackChanged { track_id: None }).await;
+                self.emit_event(PlayerEvent::SubtitleTrackChanged { track_id: None })
+                    .await;
             }
         }
         Ok(())
@@ -477,7 +525,8 @@ impl Player for MpvPlayer {
         } else {
             self.set_subtitle_track(None).await?;
         }
-        self.emit_event(PlayerEvent::SubtitleVisibilityChanged { visible }).await;
+        self.emit_event(PlayerEvent::SubtitleVisibilityChanged { visible })
+            .await;
         Ok(())
     }
 
@@ -488,7 +537,8 @@ impl Player for MpvPlayer {
     async fn set_fullscreen(&mut self, fullscreen: bool) -> Result<()> {
         let mpv = self.mpv.as_ref().ok_or(PlayerError::NotInitialized)?;
         mpv.set_property("fullscreen", fullscreen)?;
-        self.emit_event(PlayerEvent::FullscreenChanged { fullscreen }).await;
+        self.emit_event(PlayerEvent::FullscreenChanged { fullscreen })
+            .await;
         Ok(())
     }
 

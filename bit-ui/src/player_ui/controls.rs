@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_player::PlayerControls;
+use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::theme::ThemeManager;
-use crate::components::button::{Button, ButtonVariant, ButtonSize};
+use bit_player::PlayerControls;
 
 /// Player controls widget for custom control layouts
 pub struct PlayerControlsWidget {
@@ -47,38 +47,86 @@ impl PlayerControlsWidget {
         let theme = self.theme.clone();
         match self.layout {
             ControlsLayout::Minimal => vec![
-                Button::new(theme.clone(), "⏮".to_string()).with_size(ButtonSize::Icon).on_click("rewind30".to_string()),
-                Button::new(theme.clone(), "⏯".to_string()).with_size(ButtonSize::Large).on_click("playpause".to_string()),
-                Button::new(theme.clone(), "⏭".to_string()).with_size(ButtonSize::Icon).on_click("forward30".to_string()),
+                Button::new(theme.clone(), "⏮".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind30".to_string()),
+                Button::new(theme.clone(), "⏯".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("playpause".to_string()),
+                Button::new(theme.clone(), "⏭".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward30".to_string()),
             ],
             ControlsLayout::Standard => vec![
-                Button::new(theme.clone(), "⏪".to_string()).with_size(ButtonSize::Icon).on_click("rewind10".to_string()),
-                Button::new(theme.clone(), "⏮".to_string()).with_size(ButtonSize::Icon).on_click("rewind30".to_string()),
-                Button::new(theme.clone(), "⏯".to_string()).with_size(ButtonSize::Large).on_click("playpause".to_string()),
-                Button::new(theme.clone(), "⏭".to_string()).with_size(ButtonSize::Icon).on_click("forward30".to_string()),
-                Button::new(theme.clone(), "⏩".to_string()).with_size(ButtonSize::Icon).on_click("forward10".to_string()),
+                Button::new(theme.clone(), "⏪".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind10".to_string()),
+                Button::new(theme.clone(), "⏮".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind30".to_string()),
+                Button::new(theme.clone(), "⏯".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("playpause".to_string()),
+                Button::new(theme.clone(), "⏭".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward30".to_string()),
+                Button::new(theme.clone(), "⏩".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward10".to_string()),
             ],
             ControlsLayout::Full => vec![
-                Button::new(theme.clone(), "⏪".to_string()).with_size(ButtonSize::Icon).on_click("rewind10".to_string()),
-                Button::new(theme.clone(), "⏮".to_string()).with_size(ButtonSize::Icon).on_click("rewind30".to_string()),
-                Button::new(theme.clone(), "⏯".to_string()).with_size(ButtonSize::Large).on_click("playpause".to_string()),
-                Button::new(theme.clone(), "⏭".to_string()).with_size(ButtonSize::Icon).on_click("forward30".to_string()),
-                Button::new(theme.clone(), "⏩".to_string()).with_size(ButtonSize::Icon).on_click("forward10".to_string()),
-                Button::new(theme.clone(), "🔊".to_string()).with_size(ButtonSize::Icon).on_click("volume".to_string()),
-                Button::new(theme.clone(), "⚙".to_string()).with_size(ButtonSize::Icon).on_click("settings".to_string()),
-                Button::new(theme.clone(), "🖥".to_string()).with_size(ButtonSize::Icon).on_click("fullscreen".to_string()),
+                Button::new(theme.clone(), "⏪".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind10".to_string()),
+                Button::new(theme.clone(), "⏮".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind30".to_string()),
+                Button::new(theme.clone(), "⏯".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("playpause".to_string()),
+                Button::new(theme.clone(), "⏭".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward30".to_string()),
+                Button::new(theme.clone(), "⏩".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward10".to_string()),
+                Button::new(theme.clone(), "🔊".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("volume".to_string()),
+                Button::new(theme.clone(), "⚙".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("settings".to_string()),
+                Button::new(theme.clone(), "🖥".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("fullscreen".to_string()),
             ],
             ControlsLayout::TvRemote => vec![
-                Button::new(theme.clone(), "⏮".to_string()).with_size(ButtonSize::Large).on_click("rewind30".to_string()),
-                Button::new(theme.clone(), "⏯".to_string()).with_size(ButtonSize::XLarge).on_click("playpause".to_string()),
-                Button::new(theme.clone(), "⏭".to_string()).with_size(ButtonSize::Large).on_click("forward30".to_string()),
-                Button::new(theme.clone(), "🔊".to_string()).with_size(ButtonSize::Medium).on_click("volume".to_string()),
-                Button::new(theme.clone(), "⚙".to_string()).with_size(ButtonSize::Medium).on_click("settings".to_string()),
+                Button::new(theme.clone(), "⏮".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("rewind30".to_string()),
+                Button::new(theme.clone(), "⏯".to_string())
+                    .with_size(ButtonSize::XLarge)
+                    .on_click("playpause".to_string()),
+                Button::new(theme.clone(), "⏭".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("forward30".to_string()),
+                Button::new(theme.clone(), "🔊".to_string())
+                    .with_size(ButtonSize::Medium)
+                    .on_click("volume".to_string()),
+                Button::new(theme.clone(), "⚙".to_string())
+                    .with_size(ButtonSize::Medium)
+                    .on_click("settings".to_string()),
             ],
             ControlsLayout::Mobile => vec![
-                Button::new(theme.clone(), "⏪".to_string()).with_size(ButtonSize::Icon).on_click("rewind10".to_string()),
-                Button::new(theme.clone(), "⏯".to_string()).with_size(ButtonSize::Large).on_click("playpause".to_string()),
-                Button::new(theme.clone(), "⏭".to_string()).with_size(ButtonSize::Icon).on_click("forward10".to_string()),
+                Button::new(theme.clone(), "⏪".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("rewind10".to_string()),
+                Button::new(theme.clone(), "⏯".to_string())
+                    .with_size(ButtonSize::Large)
+                    .on_click("playpause".to_string()),
+                Button::new(theme.clone(), "⏭".to_string())
+                    .with_size(ButtonSize::Icon)
+                    .on_click("forward10".to_string()),
             ],
         }
     }
@@ -108,8 +156,13 @@ mod tests {
     #[test]
     fn test_controls_widget() {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
-        let widget = PlayerControlsWidget::new(theme.clone(), Arc::new(bit_player::PlayerControls::new(bit_player::PlayerConfig::default())))
-            .with_layout(ControlsLayout::Standard);
+        let widget = PlayerControlsWidget::new(
+            theme.clone(),
+            Arc::new(bit_player::PlayerControls::new(
+                bit_player::PlayerConfig::default(),
+            )),
+        )
+        .with_layout(ControlsLayout::Standard);
 
         assert_eq!(widget.buttons().len(), 5);
     }

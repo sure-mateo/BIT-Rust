@@ -68,27 +68,87 @@ impl GestureHandler {
     /// Add default mobile gestures
     fn add_default_mobile_gestures(&mut self) {
         self.gestures = vec![
-            GestureBinding { gesture: GestureType::Tap, action: "playpause".to_string(), target: GestureTarget::Player },
-            GestureBinding { gesture: GestureType::DoubleTap, action: "fullscreen".to_string(), target: GestureTarget::Fullscreen },
-            GestureBinding { gesture: GestureType::LongPress, action: "speed_menu".to_string(), target: GestureTarget::Speed },
-            GestureBinding { gesture: GestureType::SwipeLeft, action: "forward10".to_string(), target: GestureTarget::Seek },
-            GestureBinding { gesture: GestureType::SwipeRight, action: "rewind10".to_string(), target: GestureTarget::Seek },
-            GestureBinding { gesture: GestureType::SwipeUp, action: "volume_up".to_string(), target: GestureTarget::Volume },
-            GestureBinding { gesture: GestureType::SwipeDown, action: "volume_down".to_string(), target: GestureTarget::Volume },
-            GestureBinding { gesture: GestureType::PinchIn, action: "pip".to_string(), target: GestureTarget::Player },
-            GestureBinding { gesture: GestureType::PinchOut, action: "fullscreen".to_string(), target: GestureTarget::Fullscreen },
+            GestureBinding {
+                gesture: GestureType::Tap,
+                action: "playpause".to_string(),
+                target: GestureTarget::Player,
+            },
+            GestureBinding {
+                gesture: GestureType::DoubleTap,
+                action: "fullscreen".to_string(),
+                target: GestureTarget::Fullscreen,
+            },
+            GestureBinding {
+                gesture: GestureType::LongPress,
+                action: "speed_menu".to_string(),
+                target: GestureTarget::Speed,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeLeft,
+                action: "forward10".to_string(),
+                target: GestureTarget::Seek,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeRight,
+                action: "rewind10".to_string(),
+                target: GestureTarget::Seek,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeUp,
+                action: "volume_up".to_string(),
+                target: GestureTarget::Volume,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeDown,
+                action: "volume_down".to_string(),
+                target: GestureTarget::Volume,
+            },
+            GestureBinding {
+                gesture: GestureType::PinchIn,
+                action: "pip".to_string(),
+                target: GestureTarget::Player,
+            },
+            GestureBinding {
+                gesture: GestureType::PinchOut,
+                action: "fullscreen".to_string(),
+                target: GestureTarget::Fullscreen,
+            },
         ];
     }
 
     /// Default TV remote gestures
     pub fn default_tv_gestures() -> Vec<GestureBinding> {
         vec![
-            GestureBinding { gesture: GestureType::Tap, action: "playpause".to_string(), target: GestureTarget::Player },
-            GestureBinding { gesture: GestureType::LongPress, action: "context_menu".to_string(), target: GestureTarget::Player },
-            GestureBinding { gesture: GestureType::SwipeLeft, action: "next".to_string(), target: GestureTarget::Playlist },
-            GestureBinding { gesture: GestureType::SwipeRight, action: "previous".to_string(), target: GestureTarget::Playlist },
-            GestureBinding { gesture: GestureType::SwipeUp, action: "volume_up".to_string(), target: GestureTarget::Volume },
-            GestureBinding { gesture: GestureType::SwipeDown, action: "volume_down".to_string(), target: GestureTarget::Volume },
+            GestureBinding {
+                gesture: GestureType::Tap,
+                action: "playpause".to_string(),
+                target: GestureTarget::Player,
+            },
+            GestureBinding {
+                gesture: GestureType::LongPress,
+                action: "context_menu".to_string(),
+                target: GestureTarget::Player,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeLeft,
+                action: "next".to_string(),
+                target: GestureTarget::Playlist,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeRight,
+                action: "previous".to_string(),
+                target: GestureTarget::Playlist,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeUp,
+                action: "volume_up".to_string(),
+                target: GestureTarget::Volume,
+            },
+            GestureBinding {
+                gesture: GestureType::SwipeDown,
+                action: "volume_down".to_string(),
+                target: GestureTarget::Volume,
+            },
         ]
     }
 
@@ -108,7 +168,8 @@ impl GestureHandler {
             return None;
         }
 
-        self.gestures.iter()
+        self.gestures
+            .iter()
             .find(|g| g.gesture == gesture)
             .map(|g| g.action.clone())
     }

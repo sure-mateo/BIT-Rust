@@ -60,8 +60,8 @@ impl AddonManager {
     pub async fn add_addon(&self, url: &str) -> Result<AddonManifest> {
         let normalized = self.normalize_url(url)?;
         let manifest_json = self.fetch_manifest(&normalized.manifest_url).await?;
-        let manifest: StremioManifest = serde_json::from_str(&manifest_json)
-            .context("Invalid manifest JSON")?;
+        let manifest: StremioManifest =
+            serde_json::from_str(&manifest_json).context("Invalid manifest JSON")?;
 
         // Validate manifest
         self.validate_manifest(&manifest)?;
@@ -111,7 +111,10 @@ impl AddonManager {
 
     /// Get enabled manifests
     pub async fn get_enabled_manifests(&self) -> Vec<AddonManifest> {
-        self.manifests.read().await.iter()
+        self.manifests
+            .read()
+            .await
+            .iter()
             .filter(|m| m.enabled)
             .cloned()
             .collect()
@@ -149,7 +152,10 @@ impl AddonManager {
             format!("{}/manifest.json", url)
         };
 
-        let base_url = manifest_url.strip_suffix("/manifest.json").unwrap_or(&url).to_string();
+        let base_url = manifest_url
+            .strip_suffix("/manifest.json")
+            .unwrap_or(&url)
+            .to_string();
 
         // Verify HTTPS if required
         if !self.config.allow_http && manifest_url.starts_with("http://") {
@@ -184,19 +190,36 @@ impl AddonManager {
     // ========================================================================
 
     /// Get catalog for addon
-    pub async fn get_catalog(&self, addon_id: uuid::Uuid, catalog_type: &str, catalog_id: &str, extra: &[(&str, String)]) -> Result<StremioCatalogResponse> {
+    pub async fn get_catalog(
+        &self,
+        addon_id: uuid::Uuid,
+        catalog_type: &str,
+        catalog_id: &str,
+        extra: &[(&str, String)],
+    ) -> Result<StremioCatalogResponse> {
         let manifest = self.get_manifest_by_id(addon_id).await?;
         let parsed = manifest.parse_manifest()?;
 
         // Find matching catalog
-        let catalog = parsed.catalogs.as_ref()
-            .and_then(|c| c.iter().find(|cat| cat.type_ == catalog_type && cat.id == catalog_id))
+        let catalog = parsed
+            .catalogs
+            .as_ref()
+            .and_then(|c| {
+                c.iter()
+                    .find(|cat| cat.type_ == catalog_type && cat.id == catalog_id)
+            })
             .ok_or_else(|| Error::Addon("Catalog not found in manifest".to_string()))?;
 
         // Build URL
-        let mut url = format!("{}/catalog/{}/{}/", manifest.url.strip_suffix("/manifest.json").unwrap(), catalog_type, catalog_id);
+        let mut url = format!(
+            "{}/catalog/{}/{}/",
+            manifest.url.strip_suffix("/manifest.json").unwrap(),
+            catalog_type,
+            catalog_id
+        );
         if !extra.is_empty() {
-            let params: Vec<String> = extra.iter()
+            let params: Vec<String> = extra
+                .iter()
                 .map(|(k, v)| format!("{}={}", k, urlencoding::encode(v)))
                 .collect();
             url.push('?');
@@ -215,23 +238,30 @@ impl AddonManager {
         let response = self.http.execute_with_retry(self.http.get(&url)).await?;
         let text = response.text().await?;
 
-        let catalog_resp: StremioCatalogResponse = serde_json::from_str(&text)
-            .context("Invalid catalog response")?;
+        let catalog_resp: StremioCatalogResponse =
+            serde_json::from_str(&text).context("Invalid catalog response")?;
 
         // Cache response
-        self.cached.cache.insert(cache_key, crate::networking::CachedResponse {
-            data: text.into_bytes(),
-            content_type: "application/json".to_string(),
-            etag: None,
-            last_modified: None,
-            expires_at: std::time::Instant::now() + Duration::from_secs(self.config.catalog_cache_ttl_secs),
-        });
+        self.cached.cache.insert(
+            cache_key,
+            crate::networking::CachedResponse {
+                data: text.into_bytes(),
+                content_type: "application/json".to_string(),
+                etag: None,
+                last_modified: None,
+                expires_at: std::time::Instant::now()
+                    + Duration::from_secs(self.config.catalog_cache_ttl_secs),
+            },
+        );
 
         Ok(catalog_resp)
     }
 
     /// Get all catalogs across all enabled addons
-    pub async fn get_all_catalogs(&self, catalog_type: &str) -> Result<Vec<StremioCatalogResponse>> {
+    pub async fn get_all_catalogs(
+        &self,
+        catalog_type: &str,
+    ) -> Result<Vec<StremioCatalogResponse>> {
         let manifests = self.get_enabled_manifests().await;
         let mut results = Vec::new();
 
@@ -240,9 +270,15 @@ impl AddonManager {
             if let Some(catalogs) = parsed.catalogs {
                 for catalog in catalogs {
                     if catalog.type_ == catalog_type {
-                        match self.get_catalog(manifest.id, catalog_type, &catalog.id, &[]).await {
+                        match self
+                            .get_catalog(manifest.id, catalog_type, &catalog.id, &[])
+                            .await
+                        {
                             Ok(resp) => results.push(resp),
-                            Err(e) => warn!("Failed to fetch catalog {} from {}: {}", catalog.id, manifest.name, e),
+                            Err(e) => warn!(
+                                "Failed to fetch catalog {} from {}: {}",
+                                catalog.id, manifest.name, e
+                            ),
                         }
                     }
                 }
@@ -257,7 +293,12 @@ impl AddonManager {
     // ========================================================================
 
     /// Get meta for content
-    pub async fn get_meta(&self, addon_id: uuid::Uuid, content_type: &str, content_id: &str) -> Result<StremioMetaResponse> {
+    pub async fn get_meta(
+        &self,
+        addon_id: uuid::Uuid,
+        content_type: &str,
+        content_id: &str,
+    ) -> Result<StremioMetaResponse> {
         let manifest = self.get_manifest_by_id(addon_id).await?;
 
         // Build URL
@@ -276,23 +317,31 @@ impl AddonManager {
         let response = self.http.execute_with_retry(self.http.get(&url)).await?;
         let text = response.text().await?;
 
-        let meta_resp: StremioMetaResponse = serde_json::from_str(&text)
-            .context("Invalid meta response")?;
+        let meta_resp: StremioMetaResponse =
+            serde_json::from_str(&text).context("Invalid meta response")?;
 
         // Cache response
-        self.cached.cache.insert(cache_key, crate::networking::CachedResponse {
-            data: text.into_bytes(),
-            content_type: "application/json".to_string(),
-            etag: None,
-            last_modified: None,
-            expires_at: std::time::Instant::now() + Duration::from_secs(self.config.meta_cache_ttl_secs),
-        });
+        self.cached.cache.insert(
+            cache_key,
+            crate::networking::CachedResponse {
+                data: text.into_bytes(),
+                content_type: "application/json".to_string(),
+                etag: None,
+                last_modified: None,
+                expires_at: std::time::Instant::now()
+                    + Duration::from_secs(self.config.meta_cache_ttl_secs),
+            },
+        );
 
         Ok(meta_resp)
     }
 
     /// Get meta from all addons (aggregated)
-    pub async fn get_meta_all(&self, content_type: &str, content_id: &str) -> Result<Vec<StremioMetaResponse>> {
+    pub async fn get_meta_all(
+        &self,
+        content_type: &str,
+        content_id: &str,
+    ) -> Result<Vec<StremioMetaResponse>> {
         let manifests = self.get_enabled_manifests().await;
         let mut results = Vec::new();
 
@@ -311,7 +360,14 @@ impl AddonManager {
     // ========================================================================
 
     /// Get streams for content
-    pub async fn get_streams(&self, addon_id: uuid::Uuid, content_type: &str, content_id: &str, season: Option<i32>, episode: Option<i32>) -> Result<StremioStreamsResponse> {
+    pub async fn get_streams(
+        &self,
+        addon_id: uuid::Uuid,
+        content_type: &str,
+        content_id: &str,
+        season: Option<i32>,
+        episode: Option<i32>,
+    ) -> Result<StremioStreamsResponse> {
         let manifest = self.get_manifest_by_id(addon_id).await?;
 
         // Build URL
@@ -320,12 +376,18 @@ impl AddonManager {
 
         if let Some(s) = season {
             if let Some(e) = episode {
-                url = format!("{}/stream/{}/{}:{}:{}.json", base, content_type, content_id, s, e);
+                url = format!(
+                    "{}/stream/{}/{}:{}:{}.json",
+                    base, content_type, content_id, s, e
+                );
             }
         }
 
         // Check cache
-        let cache_key = format!("stream:{}:{}:{}:{:?}:{:?}", addon_id, content_type, content_id, season, episode);
+        let cache_key = format!(
+            "stream:{}:{}:{}:{:?}:{:?}",
+            addon_id, content_type, content_id, season, episode
+        );
         if let Some(cached) = self.cached.get_cached(&cache_key).await.ok() {
             if let Ok(resp) = serde_json::from_slice::<StremioStreamsResponse>(&cached) {
                 return Ok(resp);
@@ -336,28 +398,41 @@ impl AddonManager {
         let response = self.http.execute_with_retry(self.http.get(&url)).await?;
         let text = response.text().await?;
 
-        let streams_resp: StremioStreamsResponse = serde_json::from_str(&text)
-            .context("Invalid streams response")?;
+        let streams_resp: StremioStreamsResponse =
+            serde_json::from_str(&text).context("Invalid streams response")?;
 
         // Cache response
-        self.cached.cache.insert(cache_key, crate::networking::CachedResponse {
-            data: text.into_bytes(),
-            content_type: "application/json".to_string(),
-            etag: None,
-            last_modified: None,
-            expires_at: std::time::Instant::now() + Duration::from_secs(self.config.stream_cache_ttl_secs),
-        });
+        self.cached.cache.insert(
+            cache_key,
+            crate::networking::CachedResponse {
+                data: text.into_bytes(),
+                content_type: "application/json".to_string(),
+                etag: None,
+                last_modified: None,
+                expires_at: std::time::Instant::now()
+                    + Duration::from_secs(self.config.stream_cache_ttl_secs),
+            },
+        );
 
         Ok(streams_resp)
     }
 
     /// Get streams from all addons (aggregated)
-    pub async fn get_streams_all(&self, content_type: &str, content_id: &str, season: Option<i32>, episode: Option<i32>) -> Result<Vec<AddonStream>> {
+    pub async fn get_streams_all(
+        &self,
+        content_type: &str,
+        content_id: &str,
+        season: Option<i32>,
+        episode: Option<i32>,
+    ) -> Result<Vec<AddonStream>> {
         let manifests = self.get_enabled_manifests().await;
         let mut all_streams = Vec::new();
 
         for manifest in manifests {
-            match self.get_streams(manifest.id, content_type, content_id, season, episode).await {
+            match self
+                .get_streams(manifest.id, content_type, content_id, season, episode)
+                .await
+            {
                 Ok(resp) => {
                     for stream in resp.streams {
                         all_streams.push(AddonStream {
@@ -374,8 +449,12 @@ impl AddonManager {
                             bitrate: stream.bitrate,
                             size: stream.size,
                             language: stream.language,
-                            subtitles_json: stream.subtitles.map(|s| serde_json::to_string(&s).unwrap_or_default()),
-                            behavior_hints_json: stream.behavior_hints.map(|b| serde_json::to_string(&b).unwrap_or_default()),
+                            subtitles_json: stream
+                                .subtitles
+                                .map(|s| serde_json::to_string(&s).unwrap_or_default()),
+                            behavior_hints_json: stream
+                                .behavior_hints
+                                .map(|b| serde_json::to_string(&b).unwrap_or_default()),
                             is_cached: false,
                             cached_at: chrono::Utc::now(),
                             expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
@@ -394,7 +473,14 @@ impl AddonManager {
     // ========================================================================
 
     /// Get subtitles for content
-    pub async fn get_subtitles(&self, addon_id: uuid::Uuid, content_type: &str, content_id: &str, season: Option<i32>, episode: Option<i32>) -> Result<StremioSubtitlesResponse> {
+    pub async fn get_subtitles(
+        &self,
+        addon_id: uuid::Uuid,
+        content_type: &str,
+        content_id: &str,
+        season: Option<i32>,
+        episode: Option<i32>,
+    ) -> Result<StremioSubtitlesResponse> {
         let manifest = self.get_manifest_by_id(addon_id).await?;
 
         // Build URL
@@ -403,12 +489,18 @@ impl AddonManager {
 
         if let Some(s) = season {
             if let Some(e) = episode {
-                url = format!("{}/subtitles/{}/{}:{}:{}.json", base, content_type, content_id, s, e);
+                url = format!(
+                    "{}/subtitles/{}/{}:{}:{}.json",
+                    base, content_type, content_id, s, e
+                );
             }
         }
 
         // Check cache
-        let cache_key = format!("subs:{}:{}:{}:{:?}:{:?}", addon_id, content_type, content_id, season, episode);
+        let cache_key = format!(
+            "subs:{}:{}:{}:{:?}:{:?}",
+            addon_id, content_type, content_id, season, episode
+        );
         if let Some(cached) = self.cached.get_cached(&cache_key).await.ok() {
             if let Ok(resp) = serde_json::from_slice::<StremioSubtitlesResponse>(&cached) {
                 return Ok(resp);
@@ -419,28 +511,41 @@ impl AddonManager {
         let response = self.http.execute_with_retry(self.http.get(&url)).await?;
         let text = response.text().await?;
 
-        let subs_resp: StremioSubtitlesResponse = serde_json::from_str(&text)
-            .context("Invalid subtitles response")?;
+        let subs_resp: StremioSubtitlesResponse =
+            serde_json::from_str(&text).context("Invalid subtitles response")?;
 
         // Cache response
-        self.cached.cache.insert(cache_key, crate::networking::CachedResponse {
-            data: text.into_bytes(),
-            content_type: "application/json".to_string(),
-            etag: None,
-            last_modified: None,
-            expires_at: std::time::Instant::now() + Duration::from_secs(self.config.subtitles_cache_ttl_secs),
-        });
+        self.cached.cache.insert(
+            cache_key,
+            crate::networking::CachedResponse {
+                data: text.into_bytes(),
+                content_type: "application/json".to_string(),
+                etag: None,
+                last_modified: None,
+                expires_at: std::time::Instant::now()
+                    + Duration::from_secs(self.config.subtitles_cache_ttl_secs),
+            },
+        );
 
         Ok(subs_resp)
     }
 
     /// Get subtitles from all addons
-    pub async fn get_subtitles_all(&self, content_type: &str, content_id: &str, season: Option<i32>, episode: Option<i32>) -> Result<Vec<AddonSubtitle>> {
+    pub async fn get_subtitles_all(
+        &self,
+        content_type: &str,
+        content_id: &str,
+        season: Option<i32>,
+        episode: Option<i32>,
+    ) -> Result<Vec<AddonSubtitle>> {
         let manifests = self.get_enabled_manifests().await;
         let mut all_subs = Vec::new();
 
         for manifest in manifests {
-            match self.get_subtitles(manifest.id, content_type, content_id, season, episode).await {
+            match self
+                .get_subtitles(manifest.id, content_type, content_id, season, episode)
+                .await
+            {
                 Ok(resp) => {
                     for sub in resp.subtitles {
                         all_subs.push(AddonSubtitle {
@@ -470,7 +575,10 @@ impl AddonManager {
     // ========================================================================
 
     async fn get_manifest_by_id(&self, id: uuid::Uuid) -> Result<AddonManifest> {
-        self.manifests.read().await.iter()
+        self.manifests
+            .read()
+            .await
+            .iter()
             .find(|m| m.id == id)
             .cloned()
             .ok_or_else(|| Error::NotFound(format!("Addon manifest {}", id)))

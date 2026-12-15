@@ -5,9 +5,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database, models::*};
-use crate::{AppState, NavigationTarget, callbacks, LibraryTab};
 use crate::theme::ThemeManager;
+use crate::{AppState, LibraryTab, NavigationTarget, callbacks};
+use bit_core::{Config, Database, models::*};
 
 /// Library screen
 pub struct LibraryScreen {
@@ -66,14 +66,21 @@ impl LibraryScreen {
     }
 
     /// Load watch history
-    pub async fn load_watch_history(&self, user_id: uuid::Uuid, limit: Option<i64>) -> Result<Vec<MediaInfo>> {
+    pub async fn load_watch_history(
+        &self,
+        user_id: uuid::Uuid,
+        limit: Option<i64>,
+    ) -> Result<Vec<MediaInfo>> {
         let history = self.db.get_user_watch_history(user_id, limit).await?;
         let mut media = Vec::new();
 
         for entry in history {
             if let Ok(channel) = self.db.get_channel(entry.channel_id).await {
                 let mut m = MediaInfo::from_channel(&channel);
-                m.description = Some(format!("Watched {}", entry.watched_at.format("%Y-%m-%d %H:%M")));
+                m.description = Some(format!(
+                    "Watched {}",
+                    entry.watched_at.format("%Y-%m-%d %H:%M")
+                ));
                 media.push(m);
             }
         }
@@ -100,7 +107,11 @@ impl LibraryScreen {
                 year: None,
                 rating: None,
                 genre: vec![],
-                description: Some(format!("Episode {} • {:.0}%", p.episode, (p.current_time / p.duration.max(1.0)) * 100.0)),
+                description: Some(format!(
+                    "Episode {} • {:.0}%",
+                    p.episode,
+                    (p.current_time / p.duration.max(1.0)) * 100.0
+                )),
                 tmdb_id: Some(p.tmdb_id),
                 addon_id: None,
                 stream_url: None,
@@ -114,26 +125,33 @@ impl LibraryScreen {
     }
 
     /// Load watchlist
-    pub async fn load_watchlist(&self, user_id: uuid::Uuid, media_type: Option<&str>) -> Result<Vec<MediaInfo>> {
+    pub async fn load_watchlist(
+        &self,
+        user_id: uuid::Uuid,
+        media_type: Option<&str>,
+    ) -> Result<Vec<MediaInfo>> {
         let watchlist = self.db.get_user_watchlist(user_id, media_type).await?;
-        Ok(watchlist.into_iter().map(|item| MediaInfo {
-            id: format!("{}_{}", item.media_type, item.tmdb_id),
-            type_: match item.media_type.as_str() {
-                "movie" => crate::MediaType::Movie,
-                "series" => crate::MediaType::Series,
-                _ => crate::MediaType::Movie,
-            },
-            title: item.title,
-            poster: item.poster,
-            backdrop: None,
-            year: None,
-            rating: Some(item.rating),
-            genre: vec![],
-            description: None,
-            tmdb_id: Some(item.tmdb_id),
-            addon_id: None,
-            stream_url: None,
-        }).collect())
+        Ok(watchlist
+            .into_iter()
+            .map(|item| MediaInfo {
+                id: format!("{}_{}", item.media_type, item.tmdb_id),
+                type_: match item.media_type.as_str() {
+                    "movie" => crate::MediaType::Movie,
+                    "series" => crate::MediaType::Series,
+                    _ => crate::MediaType::Movie,
+                },
+                title: item.title,
+                poster: item.poster,
+                backdrop: None,
+                year: None,
+                rating: Some(item.rating),
+                genre: vec![],
+                description: None,
+                tmdb_id: Some(item.tmdb_id),
+                addon_id: None,
+                stream_url: None,
+            })
+            .collect())
     }
 
     /// Load playlists
@@ -180,8 +198,15 @@ impl LibraryScreen {
     }
 
     /// Handle remove from watchlist
-    pub async fn remove_watchlist(&self, user_id: uuid::Uuid, media_type: &str, tmdb_id: i32) -> Result<()> {
-        self.db.remove_from_watchlist(user_id, media_type, tmdb_id).await?;
+    pub async fn remove_watchlist(
+        &self,
+        user_id: uuid::Uuid,
+        media_type: &str,
+        tmdb_id: i32,
+    ) -> Result<()> {
+        self.db
+            .remove_from_watchlist(user_id, media_type, tmdb_id)
+            .await?;
     }
 
     /// Handle clear watch history
@@ -190,8 +215,17 @@ impl LibraryScreen {
     }
 
     /// Handle delete watch progress
-    pub async fn delete_watch_progress(&self, user_id: uuid::Uuid, media_type: &str, tmdb_id: i32, season: i32, episode: i32) -> Result<()> {
-        self.db.delete_watch_progress(user_id, media_type, tmdb_id, season, episode).await?;
+    pub async fn delete_watch_progress(
+        &self,
+        user_id: uuid::Uuid,
+        media_type: &str,
+        tmdb_id: i32,
+        season: i32,
+        episode: i32,
+    ) -> Result<()> {
+        self.db
+            .delete_watch_progress(user_id, media_type, tmdb_id, season, episode)
+            .await?;
     }
 }
 

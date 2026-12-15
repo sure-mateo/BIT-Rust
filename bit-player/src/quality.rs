@@ -91,7 +91,10 @@ impl QualityManager {
 
     /// Get selected quality object
     pub fn selected_quality_obj(&self) -> Option<Quality> {
-        self.selected_quality.read().as_ref().and_then(|id| self.qualities.read().get(id).cloned())
+        self.selected_quality
+            .read()
+            .as_ref()
+            .and_then(|id| self.qualities.read().get(id).cloned())
     }
 
     /// Enable auto quality
@@ -141,8 +144,16 @@ impl QualityManager {
 
     /// Estimate required bandwidth for quality
     fn estimate_bandwidth(quality: &Quality) -> u64 {
-        let width = if quality.width > 0 { quality.width } else { 1920 };
-        let height = if quality.height > 0 { quality.height } else { 1080 };
+        let width = if quality.width > 0 {
+            quality.width
+        } else {
+            1920
+        };
+        let height = if quality.height > 0 {
+            quality.height
+        } else {
+            1080
+        };
         let fps = 30.0;
         let bpp = 0.1; // bits per pixel (compressed)
 
@@ -158,14 +169,18 @@ impl QualityManager {
 
     /// Get quality by label (e.g., "1080p", "4K")
     pub fn get_by_label(&self, label: &str) -> Option<Quality> {
-        self.qualities.read().values()
+        self.qualities
+            .read()
+            .values()
             .find(|q| q.label.eq_ignore_ascii_case(label))
             .cloned()
     }
 
     /// Get quality by height
     pub fn get_by_height(&self, height: i32) -> Option<Quality> {
-        self.qualities.read().values()
+        self.qualities
+            .read()
+            .values()
             .find(|q| q.height == height)
             .cloned()
     }
@@ -233,12 +248,16 @@ impl QualityManager {
                 let name = attrs.get("NAME").cloned();
 
                 // Next line should be the URI
-                let uri = if i + 1 < lines.len() { lines[i + 1] } else { "" };
+                let uri = if i + 1 < lines.len() {
+                    lines[i + 1]
+                } else {
+                    ""
+                };
 
                 // Parse resolution (WIDTHxHEIGHT)
                 let (width, height) = if let Some(idx) = resolution.find('x') {
                     let w = resolution[..idx].parse().unwrap_or(0);
-                    let h = resolution[idx+1..].parse().unwrap_or(0);
+                    let h = resolution[idx + 1..].parse().unwrap_or(0);
                     (w, h)
                 } else {
                     (0, 0)
@@ -288,7 +307,10 @@ impl QualityManager {
                 '"' if in_value => {
                     in_quotes = !in_quotes;
                     if !in_quotes {
-                        attrs.insert(current_key.trim().to_string(), current_value.trim().to_string());
+                        attrs.insert(
+                            current_key.trim().to_string(),
+                            current_value.trim().to_string(),
+                        );
                         current_key.clear();
                         current_value.clear();
                         in_value = false;
@@ -432,7 +454,7 @@ pub mod adaptive {
         min_buffer: f64,
         max_buffer: f64,
         bandwidth_ewma: f64, // Exponentially weighted moving average
-        alpha: f64, // Smoothing factor
+        alpha: f64,          // Smoothing factor
     }
 
     impl AdaptiveBitrateController {
@@ -452,34 +474,46 @@ pub mod adaptive {
             if self.bandwidth_ewma == 0.0 {
                 self.bandwidth_ewma = measured_bandwidth as f64;
             } else {
-                self.bandwidth_ewma = self.alpha * measured_bandwidth as f64 + (1.0 - self.alpha) * self.bandwidth_ewma;
+                self.bandwidth_ewma = self.alpha * measured_bandwidth as f64
+                    + (1.0 - self.alpha) * self.bandwidth_ewma;
             }
 
-            self.quality_manager.record_bandwidth(measured_bandwidth, "adaptive");
+            self.quality_manager
+                .record_bandwidth(measured_bandwidth, "adaptive");
         }
 
         /// Get recommended quality for current conditions
         pub fn recommend(&self, current_buffer: f64) -> Option<Quality> {
             // If buffer is low, reduce quality
             if current_buffer < self.min_buffer && self.bandwidth_ewma > 0.0 {
-                return self.quality_manager.recommended_quality((self.bandwidth_ewma * 0.8) as u64);
+                return self
+                    .quality_manager
+                    .recommended_quality((self.bandwidth_ewma * 0.8) as u64);
             }
 
             // If buffer is high, can increase quality
             if current_buffer > self.target_buffer && self.bandwidth_ewma > 0.0 {
-                return self.quality_manager.recommended_quality((self.bandwidth_ewma * 1.2) as u64);
+                return self
+                    .quality_manager
+                    .recommended_quality((self.bandwidth_ewma * 1.2) as u64);
             }
 
             // Default: use current bandwidth estimate
             if self.bandwidth_ewma > 0.0 {
-                return self.quality_manager.recommended_quality(self.bandwidth_ewma as u64);
+                return self
+                    .quality_manager
+                    .recommended_quality(self.bandwidth_ewma as u64);
             }
 
             None
         }
 
         /// Check if should switch quality
-        pub fn should_switch(&self, current_quality: &Quality, current_buffer: f64) -> Option<Quality> {
+        pub fn should_switch(
+            &self,
+            current_quality: &Quality,
+            current_buffer: f64,
+        ) -> Option<Quality> {
             let recommended = self.recommend(current_buffer)?;
             if recommended.id != current_quality.id {
                 Some(recommended)

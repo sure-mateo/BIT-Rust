@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::{Config, Database};
 use crate::theme::ThemeManager;
+use bit_core::{Config, Database};
 
 /// Settings manager for handling user preferences
 pub struct SettingsManager {

@@ -7,16 +7,13 @@ use std::time::Duration;
 
 use anyhow::Context;
 use reqwest::{
-    header::{HeaderMap, HeaderValue, USER_AGENT, ACCEPT, ACCEPT_ENCODING},
     Client, ClientBuilder, RequestBuilder, Response,
+    header::{ACCEPT, ACCEPT_ENCODING, HeaderMap, HeaderValue, USER_AGENT},
 };
 use tokio::time::sleep;
 use tower::ServiceBuilder;
 use tower_http::{
-    compression::CompressionLayer,
-    limit::RateLimitLayer,
-    timeout::TimeoutLayer,
-    trace::TraceLayer,
+    compression::CompressionLayer, limit::RateLimitLayer, timeout::TimeoutLayer, trace::TraceLayer,
 };
 use tracing::{debug, warn};
 
@@ -39,10 +36,19 @@ impl HttpClient {
 
         // Build default headers
         let mut headers = HeaderMap::new();
-        headers.insert(USER_AGENT, HeaderValue::from_str(&config.user_agent).context("Invalid user agent")?);
-        headers.insert(ACCEPT, HeaderValue::from_static("application/json, text/html, */*"));
+        headers.insert(
+            USER_AGENT,
+            HeaderValue::from_str(&config.user_agent).context("Invalid user agent")?,
+        );
+        headers.insert(
+            ACCEPT,
+            HeaderValue::from_static("application/json, text/html, */*"),
+        );
         if config.gzip_enabled || config.brotli_enabled {
-            headers.insert(ACCEPT_ENCODING, HeaderValue::from_static("gzip, deflate, br, zstd"));
+            headers.insert(
+                ACCEPT_ENCODING,
+                HeaderValue::from_static("gzip, deflate, br, zstd"),
+            );
         }
 
         let mut builder = ClientBuilder::new()
@@ -106,32 +112,40 @@ impl HttpClient {
 
         for attempt in 0..=self.config.retry.max_attempts {
             // Acquire rate limiter permit
-            let _permit = self.rate_limiter.acquire().await.map_err(|e| Error::Network(e.into()))?;
+            let _permit = self
+                .rate_limiter
+                .acquire()
+                .await
+                .map_err(|e| Error::Network(e.into()))?;
 
             match request.try_clone() {
-                Some(cloned) => {
-                    match cloned.send().await {
-                        Ok(response) => {
-                            let status = response.status();
-                            if status.is_success() || !self.should_retry(status.as_u16()) || attempt == self.config.retry.max_attempts {
-                                return Ok(response);
-                            }
-                            last_error = Some(Error::Network(format!("HTTP {}", status).into()));
+                Some(cloned) => match cloned.send().await {
+                    Ok(response) => {
+                        let status = response.status();
+                        if status.is_success()
+                            || !self.should_retry(status.as_u16())
+                            || attempt == self.config.retry.max_attempts
+                        {
+                            return Ok(response);
                         }
-                        Err(e) => {
-                            if attempt == self.config.retry.max_attempts {
-                                return Err(Error::Network(e));
-                            }
-                            last_error = Some(Error::Network(e));
-                        }
+                        last_error = Some(Error::Network(format!("HTTP {}", status).into()));
                     }
-                }
+                    Err(e) => {
+                        if attempt == self.config.retry.max_attempts {
+                            return Err(Error::Network(e));
+                        }
+                        last_error = Some(Error::Network(e));
+                    }
+                },
                 None => {
                     // Can't clone (body consumed), just execute
                     match request.send().await {
                         Ok(response) => {
                             let status = response.status();
-                            if status.is_success() || !self.should_retry(status.as_u16()) || attempt == self.config.retry.max_attempts {
+                            if status.is_success()
+                                || !self.should_retry(status.as_u16())
+                                || attempt == self.config.retry.max_attempts
+                            {
                                 return Ok(response);
                             }
                             last_error = Some(Error::Network(format!("HTTP {}", status).into()));
@@ -146,7 +160,12 @@ impl HttpClient {
             // Wait before retry
             if attempt < self.config.retry.max_attempts {
                 let delay = self.calculate_backoff(attempt);
-                debug!("Request failed, retrying in {:?} (attempt {}/{})", delay, attempt + 1, self.config.retry.max_attempts + 1);
+                debug!(
+                    "Request failed, retrying in {:?} (attempt {}/{})",
+                    delay,
+                    attempt + 1,
+                    self.config.retry.max_attempts + 1
+                );
                 sleep(delay).await;
             }
         }
@@ -162,7 +181,11 @@ impl HttpClient {
     }
 
     /// Execute POST with JSON body and parse JSON response
-    pub async fn post_json<T: serde::de::DeserializeOwned, B: serde::Serialize>(&self, url: &str, body: &B) -> Result<T> {
+    pub async fn post_json<T: serde::de::DeserializeOwned, B: serde::Serialize>(
+        &self,
+        url: &str,
+        body: &B,
+    ) -> Result<T> {
         let response = self.execute_with_retry(self.post(url).json(body)).await?;
         let text = response.text().await?;
         serde_json::from_str(&text).map_err(|e| Error::Serialization(e))
@@ -251,29 +274,35 @@ impl CachedHttpClient {
         let data = response.bytes().await?.to_vec();
 
         // Cache response
-        let content_type = response.headers()
+        let content_type = response
+            .headers()
             .get("content-type")
             .and_then(|v| v.to_str().ok())
             .unwrap_or("application/octet-stream")
             .to_string();
 
-        let etag = response.headers()
+        let etag = response
+            .headers()
             .get("etag")
             .and_then(|v| v.to_str().ok())
             .map(|s| s.to_string());
 
-        let last_modified = response.headers()
+        let last_modified = response
+            .headers()
             .get("last-modified")
             .and_then(|v| v.to_str().ok())
             .map(|s| s.to_string());
 
-        self.cache.insert(url.to_string(), CachedResponse {
-            data: data.clone(),
-            content_type,
-            etag,
-            last_modified,
-            expires_at: std::time::Instant::now() + self.default_ttl,
-        });
+        self.cache.insert(
+            url.to_string(),
+            CachedResponse {
+                data: data.clone(),
+                content_type,
+                etag,
+                last_modified,
+                expires_at: std::time::Instant::now() + self.default_ttl,
+            },
+        );
 
         Ok(data)
     }
@@ -341,8 +370,8 @@ impl RateLimiter {
 pub mod m3u {
     use std::collections::HashMap;
 
-    use anyhow::Context;
     use crate::models::Channel;
+    use anyhow::Context;
 
     /// Parsed M3U entry
     #[derive(Debug, Clone)]
@@ -446,7 +475,9 @@ pub mod m3u {
                 "tvg-chno" => entry.tvg_chno = Some(value.to_string()),
                 "tvg-shift" => entry.tvg_shift = Some(value.to_string()),
                 "radio" => entry.radio = value == "1" || value.eq_ignore_ascii_case("true"),
-                _ => { entry.extra.insert(key.to_string(), value.to_string()); }
+                _ => {
+                    entry.extra.insert(key.to_string(), value.to_string());
+                }
             }
         }
 
@@ -455,22 +486,26 @@ pub mod m3u {
 
     /// Convert M3U entries to Channel models
     pub fn to_channels(entries: Vec<M3uEntry>) -> Vec<Channel> {
-        entries.into_iter().enumerate().map(|(i, e)| Channel {
-            id: (i + 1) as i64,
-            name: e.tvg_name.unwrap_or(e.name),
-            stream_url: e.url,
-            cover_image: e.tvg_logo,
-            category: e.group_title,
-            tvg_id: e.tvg_id,
-            group_title: e.group_title,
-            language: e.tvg_language,
-            country: e.tvg_country,
-            is_nsfw: false,
-            quality: None,
-            codec: None,
-            created_at: chrono::Utc::now(),
-            updated_at: chrono::Utc::now(),
-        }).collect()
+        entries
+            .into_iter()
+            .enumerate()
+            .map(|(i, e)| Channel {
+                id: (i + 1) as i64,
+                name: e.tvg_name.unwrap_or(e.name),
+                stream_url: e.url,
+                cover_image: e.tvg_logo,
+                category: e.group_title,
+                tvg_id: e.tvg_id,
+                group_title: e.group_title,
+                language: e.tvg_language,
+                country: e.tvg_country,
+                is_nsfw: false,
+                quality: None,
+                codec: None,
+                created_at: chrono::Utc::now(),
+                updated_at: chrono::Utc::now(),
+            })
+            .collect()
     }
 }
 

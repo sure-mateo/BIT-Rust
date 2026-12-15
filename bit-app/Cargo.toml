@@ -38,21 +38,18 @@ bit-updater = { path = "../bit-updater" }
 bit-tv = { path = "../bit-tv" }
 
 # Platform
-tauri = { workspace = true, features = ["macros", "tray-icon", "global-shortcut", "dialog", "fs", "shell", "process", "updater", "clipboard-manager", "webview-wry"] }
+tauri = { workspace = true }
 tauri-plugin-store = { workspace = true }
-tauri-plugin-sql = { workspace = true, features = ["libsql"] }
+tauri-plugin-sql = { workspace = true }
 tauri-plugin-opener = { workspace = true }
 tauri-plugin-clipboard = { workspace = true }
 tauri-plugin-notification = { workspace = true }
-tauri-plugin-deep-link = { workspace = true }
 tauri-plugin-http = { workspace = true }
 tauri-plugin-fs = { workspace = true }
 tauri-plugin-shell = { workspace = true }
 tauri-plugin-process = { workspace = true }
 tauri-plugin-dialog = { workspace = true }
 tauri-plugin-global-shortcut = { workspace = true }
-tauri-plugin-tray-icon = { workspace = true }
-tauri-plugin-clipboard-manager = { workspace = true }
 
 [build-dependencies]
 tauri-build = { version = "2.0", features = [] }
@@ -74,3 +71,53 @@ debug = false
 [profile.release-lto]
 inherits = "release"
 lto = "thin"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Memory",
+    "Win32_System_Console",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Shell",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_Audio",
+    "Win32_Security_Cryptography",
+    "Win32_Networking_WinSock",
+] }
+winreg = "0.11"
+winrt = "0.8"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.9"
+core-foundation-sys = "0.8"
+security-framework = "2.10"
+security-framework-sys = "2.10"
+core-graphics = "0.23"
+iokit = "0.7"
+IOKit-sys = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+dbus = "0.9"
+wayland-client = "0.31"
+wayland-protocols = "0.31"
+x11rb = "0.11"
+systemd = "0.5"
+libc = "0.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_system_properties = "0.1"
+android_logger = "0.15"
+jni = { version = "0.21", features = ["invocation"] }
+ndk = { version = "0.8", features = ["api-level-23", "api-level-24", "api-level-28", "api-level-30"] }
+ndk-glue = "0.6"
+ndk-sys = "0.6"

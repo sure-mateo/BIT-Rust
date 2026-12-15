@@ -5,8 +5,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tracing::debug;
 
-use bit_core::models::MediaInfo;
 use crate::theme::ThemeManager;
+use bit_core::models::MediaInfo;
 
 /// Media card component for displaying movies/series
 pub struct MediaCard {
@@ -23,11 +23,11 @@ pub struct MediaCard {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MediaCardVariant {
-    Poster,      // Vertical poster (movie)
-    Landscape,   // Landscape (series banner)
-    Square,      // Square (channel)
-    Compact,     // Small (list view)
-    Hero,        // Large hero banner
+    Poster,    // Vertical poster (movie)
+    Landscape, // Landscape (series banner)
+    Square,    // Square (channel)
+    Compact,   // Small (list view)
+    Hero,      // Large hero banner
 }
 
 impl MediaCard {
@@ -94,16 +94,18 @@ impl MediaCard {
 
     /// Get image URL
     pub fn image_url(&self, size: &str) -> Option<String> {
-        self.media.poster.as_ref().map(|path| {
-            format!("https://image.tmdb.org/t/p/{}{}", size, path)
-        })
+        self.media
+            .poster
+            .as_ref()
+            .map(|path| format!("https://image.tmdb.org/t/p/{}{}", size, path))
     }
 
     /// Get backdrop URL
     pub fn backdrop_url(&self, size: &str) -> Option<String> {
-        self.media.backdrop.as_ref().map(|path| {
-            format!("https://image.tmdb.org/t/p/{}{}", size, path)
-        })
+        self.media
+            .backdrop
+            .as_ref()
+            .map(|path| format!("https://image.tmdb.org/t/p/{}{}", size, path))
     }
 
     /// Render

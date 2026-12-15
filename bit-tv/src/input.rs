@@ -82,26 +82,79 @@ impl TvInputHandler {
         self.bind("GAMEPAD_X", "options", InputTarget::Player, false);
         self.bind("GAMEPAD_Y", "info", InputTarget::Player, false);
         self.bind("GAMEPAD_DPAD_UP", "nav_up", InputTarget::Navigation, true);
-        self.bind("GAMEPAD_DPAD_DOWN", "nav_down", InputTarget::Navigation, true);
-        self.bind("GAMEPAD_DPAD_LEFT", "nav_left", InputTarget::Navigation, true);
-        self.bind("GAMEPAD_DPAD_RIGHT", "nav_right", InputTarget::Navigation, true);
-        self.bind("GAMEPAD_LEFT_SHOULDER", "previous", InputTarget::Player, false);
+        self.bind(
+            "GAMEPAD_DPAD_DOWN",
+            "nav_down",
+            InputTarget::Navigation,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_DPAD_LEFT",
+            "nav_left",
+            InputTarget::Navigation,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_DPAD_RIGHT",
+            "nav_right",
+            InputTarget::Navigation,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_LEFT_SHOULDER",
+            "previous",
+            InputTarget::Player,
+            false,
+        );
         self.bind("GAMEPAD_RIGHT_SHOULDER", "next", InputTarget::Player, false);
-        self.bind("GAMEPAD_LEFT_TRIGGER", "rewind30", InputTarget::Player, true);
-        self.bind("GAMEPAD_RIGHT_TRIGGER", "forward30", InputTarget::Player, true);
-        self.bind("GAMEPAD_LEFT_STICK_UP", "volume_up", InputTarget::Player, true);
-        self.bind("GAMEPAD_LEFT_STICK_DOWN", "volume_down", InputTarget::Player, true);
-        self.bind("GAMEPAD_RIGHT_STICK_LEFT", "rewind10", InputTarget::Player, true);
-        self.bind("GAMEPAD_RIGHT_STICK_RIGHT", "forward10", InputTarget::Player, true);
+        self.bind(
+            "GAMEPAD_LEFT_TRIGGER",
+            "rewind30",
+            InputTarget::Player,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_RIGHT_TRIGGER",
+            "forward30",
+            InputTarget::Player,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_LEFT_STICK_UP",
+            "volume_up",
+            InputTarget::Player,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_LEFT_STICK_DOWN",
+            "volume_down",
+            InputTarget::Player,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_RIGHT_STICK_LEFT",
+            "rewind10",
+            InputTarget::Player,
+            true,
+        );
+        self.bind(
+            "GAMEPAD_RIGHT_STICK_RIGHT",
+            "forward10",
+            InputTarget::Player,
+            true,
+        );
     }
 
     /// Bind key to action
     pub fn bind(&mut self, key: &str, action: &str, target: InputTarget, repeatable: bool) {
-        self.key_bindings.insert(key.to_string(), InputAction {
-            action: action.to_string(),
-            target,
-            repeatable,
-        });
+        self.key_bindings.insert(
+            key.to_string(),
+            InputAction {
+                action: action.to_string(),
+                target,
+                repeatable,
+            },
+        );
     }
 
     /// Unbind key
@@ -231,9 +284,9 @@ impl RemoteButton {
             | RemoteButton::Mute
             | RemoteButton::Info => InputTarget::Player,
 
-            RemoteButton::Voice
-            | RemoteButton::Settings
-            | RemoteButton::Search => InputTarget::Global,
+            RemoteButton::Voice | RemoteButton::Settings | RemoteButton::Search => {
+                InputTarget::Global
+            }
 
             RemoteButton::Live
             | RemoteButton::Apps
@@ -252,8 +305,7 @@ impl RemoteButton {
             | RemoteButton::Number8
             | RemoteButton::Number9 => InputTarget::Navigation,
 
-            RemoteButton::Power
-            | RemoteButton::Input => InputTarget::System,
+            RemoteButton::Power | RemoteButton::Input => InputTarget::System,
 
             RemoteButton::Options => InputTarget::Player,
         }
@@ -261,13 +313,14 @@ impl RemoteButton {
 
     /// Check if button is repeatable
     pub fn repeatable(&self) -> bool {
-        matches!(self,
+        matches!(
+            self,
             RemoteButton::VolumeUp
-            | RemoteButton::VolumeDown
-            | RemoteButton::ChannelUp
-            | RemoteButton::ChannelDown
-            | RemoteButton::FastForward
-            | RemoteButton::Rewind
+                | RemoteButton::VolumeDown
+                | RemoteButton::ChannelUp
+                | RemoteButton::ChannelDown
+                | RemoteButton::FastForward
+                | RemoteButton::Rewind
         )
     }
 }

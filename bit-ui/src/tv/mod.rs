@@ -1,24 +1,26 @@
 //! Android TV / 10-foot UI Interface
 
+pub mod input;
 pub mod launcher;
+pub mod leanback;
 pub mod navigation;
 pub mod screens;
-pub mod input;
-pub mod leanback;
 
-pub use launcher::TvLauncher;
-pub use navigation::TvNavigation;
-pub use screens::{TvHomeScreen, TvLiveScreen, TvMoviesScreen, TvSeriesScreen, TvLibraryScreen, TvSettingsScreen};
 pub use input::TvInputHandler;
+pub use launcher::TvLauncher;
 pub use leanback::LeanbackAdapter;
+pub use navigation::TvNavigation;
+pub use screens::{
+    TvHomeScreen, TvLibraryScreen, TvLiveScreen, TvMoviesScreen, TvSeriesScreen, TvSettingsScreen,
+};
 
 use std::sync::Arc;
 
 use anyhow::Result;
 use tracing::debug;
 
-use crate::theme::ThemeManager;
 use crate::components::GestureHandler;
+use crate::theme::ThemeManager;
 
 /// TV interface manager
 pub struct TvInterface {
@@ -93,9 +95,18 @@ impl TvInterface {
             RemoteButton::Info => Ok(Some("info".to_string())),
             RemoteButton::Options => Ok(Some("options".to_string())),
             RemoteButton::Voice => Ok(Some("voice_search".to_string())),
-            RemoteButton::Live => { self.set_screen(TvScreen::Live); Ok(None) },
-            RemoteButton::Apps => { self.set_screen(TvScreen::Home); Ok(None) },
-            RemoteButton::Settings => { self.set_screen(TvScreen::Settings); Ok(None) },
+            RemoteButton::Live => {
+                self.set_screen(TvScreen::Live);
+                Ok(None)
+            }
+            RemoteButton::Apps => {
+                self.set_screen(TvScreen::Home);
+                Ok(None)
+            }
+            RemoteButton::Settings => {
+                self.set_screen(TvScreen::Settings);
+                Ok(None)
+            }
             _ => Ok(None),
         }
     }

@@ -146,7 +146,10 @@ impl Modal {
     /// Get CSS classes
     pub fn classes(&self) -> Vec<String> {
         let mut classes = vec!["modal".to_string()];
-        classes.push(format!("modal-{}", format!("{:?}", self.size).to_lowercase()));
+        classes.push(format!(
+            "modal-{}",
+            format!("{:?}", self.size).to_lowercase()
+        ));
         if self.open {
             classes.push("modal-open".to_string());
         }
@@ -295,7 +298,8 @@ mod tests {
     fn test_confirmation_modal() {
         let theme = Arc::new(crate::theme::ThemeManager::new(crate::theme::Theme::dark()));
         let modal = confirmation_modal(
-            theme, "confirm".to_string(),
+            theme,
+            "confirm".to_string(),
             "Delete?".to_string(),
             "Are you sure?".to_string(),
             "Delete".to_string(),
