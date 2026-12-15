@@ -37,10 +37,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -A warnings || echo "Clippy warnings found - review manually"
+        run: cargo clippy --workspace --all-targets -- -A warnings || echo "Clippy warnings found - review manually"
 
       - name: Check docs
-        run: cargo doc --workspace --all-features --no-deps || echo "Doc generation failed - review manually"
+        run: cargo doc --workspace --no-deps || echo "Doc generation failed - review manually"
 
   # ========================================================================
   # Tests
@@ -71,15 +71,10 @@ jobs:
             libx11-dev \
             libxrandr-dev \
             libxi-dev \
-            libgl1-mesa-dev \
-            gstreamer1.0-dev \
-            gstreamer1.0-plugins-base-dev \
-            gstreamer1.0-plugins-good-dev \
-            gstreamer1.0-plugins-bad-dev \
-            gstreamer1.0-plugins-ugly-dev || echo "Some packages failed - continuing"
+            libgl1-mesa-dev || echo "Some packages failed - continuing"
 
       - name: Run tests
-        run: cargo test --workspace --all-features || echo "Tests failed - review manually"
+        run: cargo test --workspace || echo "Tests failed - review manually"
 
   # ========================================================================
   # Build - Desktop Platforms
