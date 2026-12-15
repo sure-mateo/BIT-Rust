@@ -23,13 +23,6 @@ uuid = { workspace = true }
 bit-core = { path = "../bit-core" }
 bit-ui = { path = "../bit-ui" }
 
-# Android
-jni = { workspace = true, features = ["invocation"] }
-ndk = { workspace = true, features = ["api-level-23", "api-level-24", "api-level-28", "api-level-30"] }
-ndk-glue = { workspace = true }
-ndk-sys = { workspace = true }
-android-activity = { workspace = true, features = ["native-activity"] }
-android_logger = { workspace = true }
 log = { workspace = true }
 
 # Utilities

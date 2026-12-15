@@ -41,9 +41,9 @@ mime = { workspace = true }
 mime_guess = { workspace = true }
 
 [features]
-default = ["mpv-backend"]
-mpv-backend = ["mpv"]
-gstreamer-backend = ["gstreamer", "gstreamer-player", "gstreamer-video", "gstreamer-audio"]
+default = []
+mpv-backend = ["dep:mpv"]
+gstreamer-backend = ["dep:gstreamer", "dep:gstreamer-player", "dep:gstreamer-video", "dep:gstreamer-audio"]
 
 [dev-dependencies]
 tempfile = { workspace = true }

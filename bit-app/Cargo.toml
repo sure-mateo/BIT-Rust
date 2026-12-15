@@ -32,8 +32,8 @@ lazy_static = { workspace = true }
 
 # Bit crates
 bit-core = { path = "../bit-core" }
-bit-player = { path = "../bit-player" }
-bit-ui = { path = "../bit-ui" }
+bit-player = { path = "../bit-player", default-features = false }
+bit-ui = { path = "../bit-ui", default-features = false }
 bit-updater = { path = "../bit-updater" }
 bit-tv = { path = "../bit-tv" }
 
@@ -59,6 +59,8 @@ default = ["desktop"]
 desktop = []
 mobile = []
 tv = []
+media-mpv = ["bit-player/mpv-backend"]
+media-gstreamer = ["bit-player/gstreamer-backend"]
 
 [profile.release]
 opt-level = 3

@@ -13,20 +13,28 @@
 pub mod audio_track;
 pub mod controls;
 pub mod events;
-pub mod gstreamer_player;
-pub mod mpv_player;
 pub mod player_trait;
 pub mod quality;
 pub mod subtitle;
 
+#[cfg(feature = "mpv-backend")]
+pub mod mpv_player;
+
+#[cfg(feature = "gstreamer-backend")]
+pub mod gstreamer_player;
+
 pub use audio_track::{AudioTrack, AudioTrackManager};
 pub use controls::PlayerControls;
 pub use events::PlayerEventHandler;
-pub use gstreamer_player::GStreamerPlayer;
-pub use mpv_player::MpvPlayer;
 pub use player_trait::{PlaybackStatus, Player, PlayerBackend, PlayerEvent, PlayerState};
 pub use quality::{Quality, QualityManager};
 pub use subtitle::{SubtitleManager, SubtitleTrack};
+
+#[cfg(feature = "mpv-backend")]
+pub use mpv_player::MpvPlayer;
+
+#[cfg(feature = "gstreamer-backend")]
+pub use gstreamer_player::GStreamerPlayer;
 
 use bit_core::{Config, CryptoService, Database};
 use std::sync::Arc;

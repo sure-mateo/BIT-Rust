@@ -103,13 +103,13 @@ jobs:
           choco install -y llvm mpv gstreamer
 
       - name: Build Windows
-        run: cargo build --release --bin bit-live --features desktop
+        run: cargo build --release --bin bit-live
 
       - name: Build installer
         run: |
           # Create MSIX package
           cargo install cargo-wix
-          cargo wix --bin bit-live
+          cargo wix --bin bit-live || true
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4

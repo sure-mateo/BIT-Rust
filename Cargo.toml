@@ -89,13 +89,7 @@ webview2-com = "0.38"
 raw-window-handle = "0.6"
 winit = "0.30"
 
-# Android
-jni = "0.21"
-ndk = "0.8"
-ndk-glue = "0.6"
-ndk-sys = "0.6"
-android-activity = "0.5"
-android_logger = "0.15"
+# Android target-specific deps live in individual crate Cargo.toml files (not workspace-wide)
 log = "0.4"
 
 # Updater
