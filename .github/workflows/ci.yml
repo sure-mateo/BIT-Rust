@@ -2,10 +2,10 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
     tags: ['v*']
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
   release:
     types: [published, prereleased]
 
